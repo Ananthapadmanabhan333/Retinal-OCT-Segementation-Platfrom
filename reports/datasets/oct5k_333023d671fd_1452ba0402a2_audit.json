@@ -1,0 +1,581 @@
+{
+ "annotation_validation": {
+  "grading_1": {
+   "boundary_files": 1672,
+   "crossing_columns_total": 1910,
+   "mask_csv_agreement": {
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 0.9963,
+    "n": 1672,
+    "p5": 1.0,
+    "p95": 1.0
+   },
+   "mask_csv_exact": 1606,
+   "mask_flag_counts": {},
+   "max_crossing_px": 44.0,
+   "native_corrected_columns_total": 2122,
+   "scans_out_of_bounds": 0,
+   "scans_with_crossings": 66,
+   "scans_with_missing_values": 0,
+   "zero_thickness_columns": {
+    "IBRPE/OBRPE": 41,
+    "ILM/OPL": 510,
+    "IS-OS/IBRPE": 14498,
+    "OPL/IS-OS": 161
+   }
+  },
+  "grading_2": {
+   "boundary_files": 1672,
+   "crossing_columns_total": 765,
+   "mask_csv_agreement": {
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 0.9972,
+    "n": 1672,
+    "p5": 1.0,
+    "p95": 1.0
+   },
+   "mask_csv_exact": 1614,
+   "mask_flag_counts": {},
+   "max_crossing_px": 65.0,
+   "native_corrected_columns_total": 962,
+   "scans_out_of_bounds": 0,
+   "scans_with_crossings": 58,
+   "scans_with_missing_values": 0,
+   "zero_thickness_columns": {
+    "IBRPE/OBRPE": 90,
+    "ILM/OPL": 496,
+    "IS-OS/IBRPE": 13873,
+    "OPL/IS-OS": 222
+   }
+  },
+  "grading_3": {
+   "boundary_files": 1672,
+   "crossing_columns_total": 896,
+   "mask_csv_agreement": {
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 0.998,
+    "n": 1672,
+    "p5": 1.0,
+    "p95": 1.0
+   },
+   "mask_csv_exact": 1616,
+   "mask_flag_counts": {},
+   "max_crossing_px": 28.0,
+   "native_corrected_columns_total": 998,
+   "scans_out_of_bounds": 0,
+   "scans_with_crossings": 56,
+   "scans_with_missing_values": 0,
+   "zero_thickness_columns": {
+    "IBRPE/OBRPE": 96,
+    "ILM/OPL": 2364,
+    "IS-OS/IBRPE": 16424,
+    "OPL/IS-OS": 2127
+   }
+  }
+ },
+ "calibration": {
+  "axial_um_per_px": null,
+  "lateral_um_per_px": null,
+  "note": "Provider states 'axial resolution 3.5 um' and scan dimension '8.9 x 7.4 mm2'; neither is confirmed as pixel spacing and lateral sampling varies by patient. No spacing in file metadata. Micrometre measurements disabled.",
+  "source": "dataset_documentation_nominal",
+  "verified": false
+ },
+ "counts": {
+  "annotation_files": 10032,
+  "images": 1672,
+  "images_by_diagnosis": {
+   "AMD": 739,
+   "DME": 403,
+   "Normal": 530
+  },
+  "reference_standard_files": 5016,
+  "volumes": 60,
+  "volumes_by_diagnosis": {
+   "AMD": 21,
+   "DME": 19,
+   "Normal": 20
+  }
+ },
+ "dataset": "oct5k",
+ "dataset_version": "oct5k@333023d671fd",
+ "geometry": {
+  "annotation_space": [
+   512,
+   512
+  ],
+  "dtypes": {
+   "uint8": 1672
+  },
+  "shapes": {
+   "512x496": 1672
+  }
+ },
+ "inter_grader_mean_abs_distance_native_px": {
+  "AMD": {
+   "all_pairs:IBRPE": {
+    "max": 4.344,
+    "mean": 1.1616,
+    "median": 1.0842,
+    "min": 0.0,
+    "n": 2217,
+    "p5": 0.4644,
+    "p95": 2.0959
+   },
+   "all_pairs:ILM": {
+    "max": 6.2679,
+    "mean": 0.9362,
+    "median": 0.842,
+    "min": 0.1405,
+    "n": 2217,
+    "p5": 0.4764,
+    "p95": 1.6817
+   },
+   "all_pairs:IS-OS": {
+    "max": 3.6919,
+    "mean": 0.9326,
+    "median": 0.8512,
+    "min": 0.1054,
+    "n": 2217,
+    "p5": 0.4182,
+    "p95": 1.6864
+   },
+   "all_pairs:OBRPE": {
+    "max": 4.5733,
+    "mean": 1.0959,
+    "median": 0.9747,
+    "min": 0.0802,
+    "n": 2217,
+    "p5": 0.4762,
+    "p95": 2.1059
+   },
+   "all_pairs:OPL": {
+    "max": 5.5465,
+    "mean": 1.3551,
+    "median": 1.2537,
+    "min": 0.3946,
+    "n": 2217,
+    "p5": 0.7612,
+    "p95": 2.3027
+   }
+  },
+  "DME": {
+   "all_pairs:IBRPE": {
+    "max": 9.6286,
+    "mean": 1.0792,
+    "median": 0.8576,
+    "min": 0.0,
+    "n": 1209,
+    "p5": 0.227,
+    "p95": 2.4414
+   },
+   "all_pairs:ILM": {
+    "max": 7.844,
+    "mean": 1.079,
+    "median": 0.9805,
+    "min": 0.0,
+    "n": 1209,
+    "p5": 0.5406,
+    "p95": 1.914
+   },
+   "all_pairs:IS-OS": {
+    "max": 7.585,
+    "mean": 1.1939,
+    "median": 1.0411,
+    "min": 0.123,
+    "n": 1209,
+    "p5": 0.5117,
+    "p95": 2.3881
+   },
+   "all_pairs:OBRPE": {
+    "max": 6.0499,
+    "mean": 1.0276,
+    "median": 0.9063,
+    "min": 0.0,
+    "n": 1209,
+    "p5": 0.4636,
+    "p95": 1.8454
+   },
+   "all_pairs:OPL": {
+    "max": 36.5893,
+    "mean": 2.9533,
+    "median": 2.193,
+    "min": 0.0156,
+    "n": 1209,
+    "p5": 1.0818,
+    "p95": 7.234
+   }
+  },
+  "Normal": {
+   "all_pairs:IBRPE": {
+    "max": 5.1561,
+    "mean": 0.8633,
+    "median": 0.6974,
+    "min": 0.0,
+    "n": 1582,
+    "p5": 0.084,
+    "p95": 2.0722
+   },
+   "all_pairs:ILM": {
+    "max": 7.3227,
+    "mean": 0.9407,
+    "median": 0.841,
+    "min": 0.0,
+    "n": 1582,
+    "p5": 0.4708,
+    "p95": 1.6213
+   },
+   "all_pairs:IS-OS": {
+    "max": 5.68,
+    "mean": 0.8057,
+    "median": 0.7227,
+    "min": 0.0,
+    "n": 1582,
+    "p5": 0.375,
+    "p95": 1.4297
+   },
+   "all_pairs:OBRPE": {
+    "max": 11.0178,
+    "mean": 0.9119,
+    "median": 0.8212,
+    "min": 0.0,
+    "n": 1582,
+    "p5": 0.4198,
+    "p95": 1.6055
+   },
+   "all_pairs:OPL": {
+    "max": 6.1634,
+    "mean": 1.3731,
+    "median": 1.2674,
+    "min": 0.0,
+    "n": 1582,
+    "p5": 0.7423,
+    "p95": 2.3956
+   }
+  },
+  "all": {
+   "all_pairs:IBRPE": {
+    "max": 9.6286,
+    "mean": 1.0475,
+    "median": 0.9004,
+    "min": 0.0,
+    "n": 5008,
+    "p5": 0.2612,
+    "p95": 2.186
+   },
+   "all_pairs:ILM": {
+    "max": 7.844,
+    "mean": 0.9721,
+    "median": 0.8742,
+    "min": 0.0,
+    "n": 5008,
+    "p5": 0.4823,
+    "p95": 1.7507
+   },
+   "all_pairs:IS-OS": {
+    "max": 7.585,
+    "mean": 0.9556,
+    "median": 0.8417,
+    "min": 0.0,
+    "n": 5008,
+    "p5": 0.4228,
+    "p95": 1.8253
+   },
+   "all_pairs:OBRPE": {
+    "max": 11.0178,
+    "mean": 1.0213,
+    "median": 0.9025,
+    "min": 0.0,
+    "n": 5008,
+    "p5": 0.4493,
+    "p95": 1.9427
+   },
+   "all_pairs:OPL": {
+    "max": 36.5893,
+    "mean": 1.7466,
+    "median": 1.3859,
+    "min": 0.0,
+    "n": 5008,
+    "p5": 0.7772,
+    "p95": 3.5317
+   }
+  }
+ },
+ "label_mapping": {
+  "0": "vitreous",
+  "1": "ilm_opl",
+  "2": "opl_isos",
+  "3": "os",
+  "4": "rpe",
+  "5": "sub_rpe"
+ },
+ "leakage": {
+  "content_links": [],
+  "groups": 60,
+  "top_cross_volume_similarity": [
+   {
+    "kind": "near_duplicate",
+    "score": 0.7802,
+    "volume_a": "AMD Part1/AMD (23)",
+    "volume_b": "AMD Part1/AMD (9)"
+   },
+   {
+    "kind": "near_duplicate_mirrored",
+    "score": 0.7746,
+    "volume_a": "AMD Part1/AMD (21)",
+    "volume_b": "AMD Part1/AMD (22)"
+   },
+   {
+    "kind": "near_duplicate",
+    "score": 0.7579,
+    "volume_a": "AMD Part1/AMD (23)",
+    "volume_b": "Normal Part2/Normal (49)"
+   },
+   {
+    "kind": "near_duplicate",
+    "score": 0.745,
+    "volume_a": "AMD Part1/AMD (24)",
+    "volume_b": "Normal Part1/Normal (9)"
+   },
+   {
+    "kind": "near_duplicate_mirrored",
+    "score": 0.7297,
+    "volume_a": "AMD Part1/AMD (34)",
+    "volume_b": "AMD Part1/AMD (35)"
+   },
+   {
+    "kind": "near_duplicate_mirrored",
+    "score": 0.7228,
+    "volume_a": "AMD Part1/AMD (23)",
+    "volume_b": "AMD Part1/AMD (24)"
+   },
+   {
+    "kind": "near_duplicate_mirrored",
+    "score": 0.7212,
+    "volume_a": "Normal Part1/Normal (6)",
+    "volume_b": "Normal Part1/Normal (7)"
+   },
+   {
+    "kind": "near_duplicate_mirrored",
+    "score": 0.7177,
+    "volume_a": "Normal Part1/Normal (25)",
+    "volume_b": "Normal Part1/Normal (9)"
+   },
+   {
+    "kind": "near_duplicate",
+    "score": 0.7171,
+    "volume_a": "AMD Part1/AMD (13)",
+    "volume_b": "AMD Part1/AMD (21)"
+   },
+   {
+    "kind": "near_duplicate",
+    "score": 0.7158,
+    "volume_a": "DME/DME (33)",
+    "volume_b": "Normal Part2/Normal (34)"
+   }
+  ],
+  "unit": "volume (assumed one subject per volume)"
+ },
+ "missing": {
+  "annotation_files": 0,
+  "annotation_files_list": [],
+  "automatic_csvs": 2787,
+  "automatic_masks": 2924,
+  "automatic_masks_without_csv": 137,
+  "excluded_gradings": 4,
+  "excluded_gradings_list": [
+   "oct5k/Normal Part1/Normal (9)/1/grading_3: degenerate placeholder: a boundary lies on the image border in 100% of columns",
+   "oct5k/Normal Part2/Normal (37)/1/grading_3: degenerate placeholder: a boundary lies on the image border in 100% of columns",
+   "oct5k/Normal Part2/Normal (38)/1/grading_3: degenerate placeholder: a boundary lies on the image border in 100% of columns",
+   "oct5k/Normal Part2/Normal (49)/1/grading_3: degenerate placeholder: a boundary lies on the image border in 100% of columns"
+  ],
+  "originals": 0,
+  "unannotated_bscans_in_annotated_volumes": 62,
+  "unannotated_bscans_list": [
+   "AMD Part1/AMD (1).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (1).E2E/Image 1.TIFF",
+   "AMD Part1/AMD (2).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (2).E2E/Image 1.TIFF",
+   "AMD Part1/AMD (3).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (8).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (9).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (10).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (11).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (13).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (21).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (22).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (23).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (24).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (26).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (27).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (28).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (29).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (31).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (34).E2E/Image 0.TIFF",
+   "AMD Part1/AMD (35).E2E/Image 0.TIFF",
+   "AMD Part2/AMD (40).E2E/Image 0.TIFF",
+   "AMD Part2/AMD (48).E2E/Image 0.TIFF",
+   "DME/DME (4).E2E/Image 0.TIFF",
+   "DME/DME (6).E2E/Image 0.TIFF",
+   "DME/DME (7).E2E/Image 0.TIFF",
+   "DME/DME (9).E2E/Image 0.TIFF",
+   "DME/DME (11).E2E/Image 0.TIFF",
+   "DME/DME (14).E2E/Image 0.TIFF",
+   "DME/DME (15).E2E/Image 0.TIFF",
+   "DME/DME (17).E2E/Image 0.TIFF",
+   "DME/DME (19).E2E/Image 0.TIFF",
+   "DME/DME (21).E2E/Image 0.TIFF",
+   "DME/DME (22).E2E/Image 0.TIFF",
+   "DME/DME (26).E2E/Image 0.TIFF",
+   "DME/DME (28).E2E/Image 0.TIFF",
+   "DME/DME (29).E2E/Image 0.TIFF",
+   "DME/DME (30).E2E/Image 0.TIFF",
+   "DME/DME (31).E2E/Image 0.TIFF",
+   "DME/DME (33).E2E/Image 0.TIFF",
+   "DME/DME (35).E2E/Image 0.TIFF",
+   "DME/DME (37).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (6).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (7).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (9).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (10).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (12).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (13).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (14).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (15).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (25).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (26).E2E/Image 0.TIFF",
+   "Normal Part1/Normal (27).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (34).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (35).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (36).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (37).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (38).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (39).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (40).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (47).E2E/Image 0.TIFF",
+   "Normal Part2/Normal (49).E2E/Image 0.TIFF"
+  ]
+ },
+ "ontology_version": "0.2.0-draft",
+ "preprocessing": {
+  "config": {
+   "clip": true,
+   "crossing_policy": "cumulative_max",
+   "normalization": "percentile",
+   "percentile_high": 99.0,
+   "percentile_low": 1.0,
+   "target_size": null
+  },
+  "hash": "sha256:422bef7c2c89ba6aa6fa29f2aefb81533990dc486c13ea583a3d0c2592fda4a7"
+ },
+ "quality": {
+  "config": {
+   "expected_dtypes": [
+    "uint8",
+    "uint16"
+   ],
+   "max_blank_column_fraction": 0.05,
+   "max_saturated_fraction": 0.02,
+   "max_zero_fraction": 0.6,
+   "min_dynamic_range": 30.0,
+   "min_signal_to_background": 3.0
+  },
+  "dynamic_range": {
+   "max": 255.0,
+   "mean": 177.4999,
+   "median": 178.5,
+   "min": 93.0,
+   "n": 1672,
+   "p5": 143.55,
+   "p95": 201.0
+  },
+  "flag_counts": {
+   "mostly_zero": 9,
+   "saturation": 2
+  },
+  "images_flagged": 11,
+  "saturated_fraction": {
+   "max": 0.0466,
+   "mean": 0.0003,
+   "median": 0.0,
+   "min": 0.0,
+   "n": 1672,
+   "p5": 0.0,
+   "p95": 0.0003
+  },
+  "signal_to_background": {
+   "max": 227.7481,
+   "mean": 43.7182,
+   "median": 28.2557,
+   "min": 10.8656,
+   "n": 1672,
+   "p5": 13.2278,
+   "p95": 140.6344
+  },
+  "zero_fraction": {
+   "max": 0.8238,
+   "mean": 0.4239,
+   "median": 0.4264,
+   "min": 0.2453,
+   "n": 1672,
+   "p5": 0.3208,
+   "p95": 0.5121
+  }
+ },
+ "research_only": true,
+ "sources": [
+  {
+   "commercial_use": "granted",
+   "licence": "CC0-1.0",
+   "sha256": "sha256:ae61b43b11c51f39a755b3b63ba4a6353adb99b1e581792c360caa6740df2611",
+   "source_id": "oct5k_annotations"
+  },
+  {
+   "commercial_use": "not_granted",
+   "licence": "NONE STATED (provider asks for citation only)",
+   "sha256": "sha256:da9229443c0601c6ed66d67ceebe39c5edc78762ec5e54d4917105ee635a5d11",
+   "source_id": "rasti2018_images_old"
+  }
+ ],
+ "splits": {
+  "config": {
+   "seed": 20261121,
+   "test": 0.15,
+   "train": 0.7,
+   "val": 0.15
+  },
+  "counts": {
+   "test": {
+    "bscans": 267,
+    "groups": 9,
+    "groups_AMD": 3,
+    "groups_DME": 3,
+    "groups_Normal": 3,
+    "volumes": 9
+   },
+   "train": {
+    "bscans": 1108,
+    "groups": 42,
+    "groups_AMD": 15,
+    "groups_DME": 13,
+    "groups_Normal": 14,
+    "volumes": 42
+   },
+   "val": {
+    "bscans": 297,
+    "groups": 9,
+    "groups_AMD": 3,
+    "groups_DME": 3,
+    "groups_Normal": 3,
+    "volumes": 9
+   }
+  },
+  "disjoint_verified": true,
+  "split_id": "1452ba0402a2"
+ }
+}

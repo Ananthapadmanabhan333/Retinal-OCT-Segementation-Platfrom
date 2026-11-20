@@ -100,6 +100,12 @@ Development-only (`dev` group): pytest, pytest-cov, hypothesis, mypy, ruff, type
 | Global interpreter | Has CPU-only torch 2.12.1 and MLflow 2.7.1. **Never use it for this project** |
 | sm_89 | No native kernels in the torch build (see §3). Re-verify after any torch upgrade |
 
+## 5a. External tools (data acquisition only, not part of the product)
+
+| Tool | Version | Purpose | Notes |
+|---|---|---|---|
+| 7-Zip | 26.06 (winget `7zip.7zip`, installer hash verified by winget) | Extract RAR/ZIP dataset archives | Invoked by `retinaseg.data.acquisition`; archive member paths checked before extraction; extracted content treated as untrusted data |
+
 ## 6. Open SOUP-register work
 
 - [ ] Known-anomaly review (release notes / issue trackers / CVEs) for each exact-pinned package.

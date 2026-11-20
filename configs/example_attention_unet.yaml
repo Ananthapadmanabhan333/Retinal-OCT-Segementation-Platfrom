@@ -8,7 +8,7 @@ description: Baseline 2D Attention U-Net with MC dropout (ADR-0004, ADR-0005).
 
 data:
   dataset_version: "unset@00000000"
-  ontology_version: "0.1.0-draft"
+  ontology_version: "0.2.0-draft"
   input_size: [512, 512]
   normalization: zscore
 

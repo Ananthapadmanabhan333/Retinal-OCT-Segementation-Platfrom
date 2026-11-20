@@ -7,7 +7,7 @@
 
 ## Status
 
-**Phase 1 — environment and repository foundation.** A reproducible, GPU-accelerated development environment, plus config/provenance/ontology modules. **No CNN has been implemented or trained, and no performance results exist.** Latest measured environment: [reports/environment_audit.md](reports/environment_audit.md).
+**Phase 1 — environment, repository foundation, and OCT5k dataset engineering** ([datasheet](docs/datasets/oct5k.md); images are **research-only**). A reproducible, GPU-accelerated development environment, plus config/provenance/ontology modules. **No CNN has been implemented or trained, and no performance results exist.** Latest measured environment: [reports/environment_audit.md](reports/environment_audit.md).
 
 ## Requirements
 

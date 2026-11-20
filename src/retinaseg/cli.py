@@ -25,8 +25,10 @@ app = typer.Typer(
 )
 config_app = typer.Typer(help="Validate and hash experiment configs.", no_args_is_help=True)
 ontology_app = typer.Typer(help="Inspect the canonical layer ontology.", no_args_is_help=True)
+dataset_app = typer.Typer(help="Acquire, validate, split and audit datasets.", no_args_is_help=True)
 app.add_typer(config_app, name="config")
 app.add_typer(ontology_app, name="ontology")
+app.add_typer(dataset_app, name="dataset")
 
 ConfigPath = Annotated[
     Path,
@@ -91,6 +93,66 @@ def config_hash_cmd(path: ConfigPath) -> None:
 def ontology_show() -> None:
     """Print the canonical (draft) layer ontology as JSON."""
     typer.echo(json.dumps(canonical_ontology().model_dump(mode="json"), indent=2))
+
+
+@dataset_app.command("sources")
+def dataset_sources() -> None:
+    """List registered data sources with licence and commercial-use status."""
+    from retinaseg.data.acquisition import SOURCES
+
+    for s in SOURCES.values():
+        typer.echo(
+            f"{s.source_id}: {s.title}\n  licence: {s.licence}; commercial use: "
+            f"{s.commercial_use}\n  landing page: {s.landing_page}"
+        )
+
+
+@dataset_app.command("acquire")
+def dataset_acquire(
+    source_id: str,
+    data_dir: Annotated[Path, typer.Option(help="Data root.")] = Path("data"),
+) -> None:
+    """Download (if absent) and verify a registered source into data/raw/<source_id>/."""
+    from retinaseg.data.acquisition import SOURCES, AcquisitionError, acquire
+
+    if source_id not in SOURCES:
+        typer.echo(f"unknown source {source_id!r}; known: {sorted(SOURCES)}", err=True)
+        raise typer.Exit(code=2)
+    try:
+        record = acquire(SOURCES[source_id], data_dir / "raw" / source_id)
+    except AcquisitionError as exc:
+        typer.echo(f"ERROR: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(record.model_dump_json(indent=2))
+    if record.commercial_use != "granted":
+        typer.echo(f"WARNING: commercial use {record.commercial_use} — research-only.", err=True)
+
+
+@dataset_app.command("oct5k-build")
+def dataset_oct5k_build(
+    seed: Annotated[int, typer.Option(help="Split seed (recorded in the manifest).")] = 20261121,
+    data_dir: Annotated[Path, typer.Option(help="Data root.")] = Path("data"),
+    reports_dir: Annotated[Path, typer.Option(help="Aggregate report root.")] = Path("reports"),
+    train: float = 0.70,
+    val: float = 0.15,
+    test: float = 0.15,
+) -> None:
+    """Index, validate, link, split and audit OCT5k (manual gradings)."""
+    from retinaseg.data.pipeline import run_oct5k_pipeline
+    from retinaseg.data.splits import SplitConfig
+
+    out = run_oct5k_pipeline(
+        data_dir, reports_dir, SplitConfig(seed=seed, train=train, val=val, test=test)
+    )
+    typer.echo(f"dataset version: {out.version_id}")
+    for label, path in (
+        ("index", out.index_path),
+        ("validation", out.validation_path),
+        ("splits", out.split_dir),
+        ("audit", out.audit_md),
+        ("visual report (research-only, git-ignored)", out.visual_html),
+    ):
+        typer.echo(f"{label}: {path}")
 
 
 if __name__ == "__main__":  # pragma: no cover

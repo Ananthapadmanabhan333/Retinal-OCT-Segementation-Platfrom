@@ -116,7 +116,7 @@ known-first-party = ["retinaseg"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "src"
+mypy_path = "src,tests"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
@@ -128,6 +128,7 @@ ignore_missing_imports = true
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 markers = [
     "gpu: requires a CUDA GPU (auto-skipped, and reported, when unavailable)",

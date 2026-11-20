@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from retinaseg.ontology.canonical import CANONICAL_ONTOLOGY_VERSION, canonical_ontology
+from retinaseg.ontology.canonical import (
+    CANONICAL_ONTOLOGY_VERSION,
+    canonical_ontology,
+    get_ontology,
+)
 from retinaseg.ontology.model import (
     DatasetLabelMapping,
     LayerClass,
@@ -21,4 +25,5 @@ __all__ = [
     "OntologyError",
     "ResolvedMapping",
     "canonical_ontology",
+    "get_ontology",
 ]

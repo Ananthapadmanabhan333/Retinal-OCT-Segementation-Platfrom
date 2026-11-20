@@ -46,7 +46,7 @@ def test_ontology_show_outputs_json() -> None:
     result = runner.invoke(app, ["ontology", "show"])
     assert result.exit_code == 0
     data = json.loads(result.stdout)
-    assert data["version"] == "0.1.0-draft"
+    assert data["version"] == "0.2.0-draft"
     assert len(data["classes"]) == 12
 
 
