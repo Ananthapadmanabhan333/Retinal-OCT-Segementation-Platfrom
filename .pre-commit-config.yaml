@@ -1,0 +1,35 @@
+# All hooks are local and run through the locked uv environment, so hook tool
+# versions come from uv.lock (SOUP-controlled) rather than remote hook repos.
+# Install once with:  uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      - id: mypy
+        name: mypy (strict, engine)
+        entry: uv run --frozen mypy src tests scripts
+        language: system
+        pass_filenames: false
+        types_or: [python, pyi]
+
+      - id: detect-secrets
+        name: detect-secrets
+        entry: uv run --frozen detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        exclude: ^(uv\.lock|\.secrets\.baseline)$
+
+      - id: check-large-and-data-files
+        name: block large files and medical/model data files
+        entry: uv run --frozen python scripts/check_large_files.py
+        language: system

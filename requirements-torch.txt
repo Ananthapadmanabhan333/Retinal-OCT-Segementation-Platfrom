@@ -1,0 +1,22 @@
+# GENERATED FILE - do not edit. Source of truth: uv.lock.
+# Regenerate: uv run python scripts/export_requirements.py
+# Contents:   torch, torchvision from the PyTorch CUDA index
+# Install (in this order):
+#   pip install --require-hashes --no-deps -r requirements-torch.txt
+#   pip install --require-hashes -r requirements.txt [-r requirements-dev.txt]
+#   pip install --no-deps -e .
+--index-url https://download.pytorch.org/whl/cu130
+
+torch==2.14.1+cu130 \
+    --hash=sha256:3a1ce3bce6cd9203825467300f539c5cf76f9b15399d92e7bc35e2a0aac59b9f \
+    --hash=sha256:9023b6a538714e370fe9e027fc20c5c600bbe3759b79d9a1a6f07e73c40db8d0 \
+    --hash=sha256:e98711737150b5a6451cbbfdb425abd5d1bea77f4a1a5d29c48d5ec41cd54949
+    # via
+    #   monai
+    #   retinaseg
+    #   torchvision
+torchvision==0.29.1+cu130 \
+    --hash=sha256:08f02295d26ccb2054cafc8c21feacf9022384d5a0cd006fbbf1d59623af7522 \
+    --hash=sha256:7b964a1858b947f156624808145c64a2cd4f55e7958e2a745ed1f1f014ffc00a \
+    --hash=sha256:b4d79217f8ea6758a458e3eed666abaf256e277bbce1deabdd4ca7e69cf749f6
+    # via retinaseg

@@ -1,0 +1,47 @@
+# Example experiment config — a STARTING POINT FOR DEVELOPMENT, not a validated or tuned
+# configuration. Hyper-parameters are initial guesses to be revised by experiment.
+#
+# data.dataset_version is a placeholder: training must not run on it. Replace it with a
+# real dataset version ID once a licensed dataset has been imported (Phase 1 decision D-2).
+name: example-attention-unet
+description: Baseline 2D Attention U-Net with MC dropout (ADR-0004, ADR-0005).
+
+data:
+  dataset_version: "unset@00000000"
+  ontology_version: "0.1.0-draft"
+  input_size: [512, 512]
+  normalization: zscore
+
+augmentation:
+  lateral_flip_prob: 0.5
+  intensity_scale_range: [0.9, 1.1]
+  gaussian_noise_std: 0.01
+
+model:
+  architecture: attention_unet
+  spatial_dims: 2
+  in_channels: 1
+  out_channels: 12          # = number of classes in the canonical draft ontology
+  channels: [32, 64, 128, 256, 512]
+  strides: [2, 2, 2, 2]
+  dropout: 0.1
+
+training:
+  seed: 20261120
+  max_epochs: 200
+  batch_size: 4
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  amp: true
+  grad_accum_steps: 2
+  early_stopping_patience: 25
+
+inference:
+  mc_samples: 10
+  mc_seed: 0
+  tta_lateral_flip: false
+  review_uncertainty_threshold: 0.5
+
+evaluation:
+  ece_bins: 15
+  hausdorff_percentile: 95.0

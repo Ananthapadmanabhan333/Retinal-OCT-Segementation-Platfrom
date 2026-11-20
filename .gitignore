@@ -1,0 +1,53 @@
+# --- Data, models, experiment outputs (never committed; see docs/04-repository-structure.md) ---
+# Keep the directory skeleton (README + .gitkeep) but ignore all contents.
+data/**
+!data/**/
+!data/README.md
+!data/**/.gitkeep
+checkpoints/**
+!checkpoints/.gitkeep
+mlruns/
+mlartifacts/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.nii
+*.nii.gz
+*.nrrd
+*.dcm
+*.e2e
+*.fds
+*.vol
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- JavaScript (Phase 3+) ---
+node_modules/
+.pnpm-store/
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

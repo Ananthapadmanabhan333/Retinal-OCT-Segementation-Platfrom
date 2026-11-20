@@ -1,0 +1,143 @@
+# retinaseg — RLS AI engine (software item SI-1). Research Use Only.
+# Layout: ADR-0015. Environment: uv.lock is the source of truth; requirements*.txt are
+# generated from it (see docs/dependencies.md).
+
+[project]
+name = "retinaseg"
+version = "0.1.0.dev0"
+description = "RLS AI engine: retinal layer segmentation of OCT B-scans (Research Use Only)."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "Proprietary" }
+# Safety-relevant SOUP (torch, torchvision, monai) is pinned exactly; changes go through
+# a change record and docs/dependencies.md. The CUDA build of torch/torchvision comes
+# from the PyTorch index configured below. Everything else is bounded here and locked
+# exactly in uv.lock.
+dependencies = [
+    # Deep learning (GPU)
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "monai==1.6.1",
+    # Numerics
+    "numpy>=1.26,<3",
+    "scipy>=1.11",
+    # Image processing and medical image I/O
+    "scikit-image>=0.22",
+    "pillow>=10.0",
+    "tifffile>=2024.1.0",
+    "opencv-python-headless>=4.9",
+    "SimpleITK>=2.3",
+    "nibabel>=5.2",
+    "pydicom>=2.4",
+    # Experiment tracking
+    "mlflow>=3.0",
+    # Config / CLI
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
+
+[project.scripts]
+retinaseg = "retinaseg.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6",
+    "mypy>=1.10",
+    "ruff>=0.6",
+    "types-PyYAML",
+    "pre-commit>=3.7",
+    "detect-secrets>=1.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retinaseg"]
+
+# ---------------------------------------------------------------------------
+# uv: PyTorch CUDA wheel index
+# ---------------------------------------------------------------------------
+# cu130 (CUDA 13.0) was selected after inspecting the machine: NVIDIA driver 592.82
+# supports CUDA <= 13.1, and cu130 is the newest PyTorch variant within that limit
+# (torch 2.15 is only published for cu132/cu134). `explicit` routes only torch and
+# torchvision to this index; everything else comes from PyPI.
+[tool.uv]
+# Dependency settling policy (docs/dependencies.md §2): only resolve releases published
+# at least ~14 days before the lock date. Also makes `uv lock` re-resolution
+# deterministic. Move this date forward deliberately, through a change record.
+exclude-newer = "2026-11-07T00:00:00Z"
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+
+# ---------------------------------------------------------------------------
+# Ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["data", "checkpoints", "mlruns", "mlartifacts", "interfaces/web_app"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # isort
+    "B",             # bugbear
+    "UP",            # pyupgrade
+    "N",             # naming
+    "S",             # bandit (security)
+    "C4",            # comprehensions
+    "SIM",           # simplify
+    "PTH",           # prefer pathlib
+    "RUF",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["retinaseg"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]          # assert is the point of tests
+
+# ---------------------------------------------------------------------------
+# Mypy (strict — the engine is software item SI-1)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["monai", "monai.*", "SimpleITK", "SimpleITK.*", "nibabel", "nibabel.*", "mlflow", "mlflow.*", "skimage", "skimage.*", "cv2", "cv2.*", "tifffile", "pydicom", "pydicom.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# Pytest / coverage
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+markers = [
+    "gpu: requires a CUDA GPU (auto-skipped, and reported, when unavailable)",
+    "realdata: requires a licensed real dataset present locally (never downloaded automatically)",
+]
+
+[tool.coverage.run]
+source = ["retinaseg"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

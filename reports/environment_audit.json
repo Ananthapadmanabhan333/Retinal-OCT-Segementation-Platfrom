@@ -1,0 +1,466 @@
+{
+  "checks": {
+    "gpu": [
+      {
+        "data": {
+          "cuda_runtime": "13.0",
+          "torch": "2.14.1+cu130"
+        },
+        "detail": "torch 2.14.1+cu130, CUDA runtime 13.0",
+        "name": "torch_cuda_build",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "compute_capability": "8.9",
+          "cuda_available": true,
+          "cudnn": 92400,
+          "device0": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "device_count": 1,
+          "total_memory_mib": 8187
+        },
+        "detail": "torch.cuda.is_available() == True",
+        "name": "torch_cuda_is_available",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "available": true,
+          "driver_max_cuda": "13.1",
+          "gpus": [
+            {
+              "compute_capability": "8.9",
+              "driver_version": "592.82",
+              "memory_total_mib": 8188,
+              "name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+            }
+          ],
+          "runtime": "13.0"
+        },
+        "detail": "torch CUDA runtime 13.0 vs driver max CUDA 13.1",
+        "name": "driver_cuda_compatibility",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "arch_list": [
+            "sm_75",
+            "sm_80",
+            "sm_86",
+            "sm_90",
+            "sm_100",
+            "sm_120"
+          ],
+          "compute_capability": "8.9",
+          "mode": "binary-compatible via sm_86 (no native sm_89)"
+        },
+        "detail": "compute capability 8.9: binary-compatible via sm_86 (no native sm_89)",
+        "name": "gpu_arch_compatibility",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "max_abs_error": 5.340576171875e-05,
+          "size": 1024
+        },
+        "detail": "1024x1024 FP32 matmul vs float64 CPU reference, max abs error 5.34e-05",
+        "name": "gpu_matmul_fp32",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "cudnn": 92400,
+          "max_abs_error": 1.9073486328125e-05
+        },
+        "detail": "cuDNN conv2d vs float64 CPU reference, max abs error 1.91e-05",
+        "name": "gpu_cudnn_conv2d",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "relative_error": 0.0003595575663690684
+        },
+        "detail": "autocast FP16 matmul dtype=torch.float16, relative error 3.60e-04 (limit 1e-2)",
+        "name": "gpu_amp_fp16",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "mib": 1024,
+          "peak_allocated_mib": 1032
+        },
+        "detail": "1024 MiB host->device->host copy is bit-exact",
+        "name": "gpu_memory_roundtrip",
+        "passed": true,
+        "warning": false
+      }
+    ],
+    "imports": [
+      {
+        "data": {
+          "version": "2.14.1+cu130"
+        },
+        "detail": "ok (2.14.1+cu130)",
+        "name": "import:torch",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "0.29.1+cu130"
+        },
+        "detail": "ok (0.29.1+cu130)",
+        "name": "import:torchvision",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "1.6.1"
+        },
+        "detail": "ok (1.6.1)",
+        "name": "import:monai",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "2.4.6"
+        },
+        "detail": "ok (2.4.6)",
+        "name": "import:numpy",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "1.17.1"
+        },
+        "detail": "ok (1.17.1)",
+        "name": "import:scipy",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "0.26.0"
+        },
+        "detail": "ok (0.26.0)",
+        "name": "import:skimage",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "13.0.0"
+        },
+        "detail": "ok (13.0.0)",
+        "name": "import:PIL",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "2026.3.3"
+        },
+        "detail": "ok (2026.3.3)",
+        "name": "import:tifffile",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "5.0.0.93"
+        },
+        "detail": "ok (5.0.0.93)",
+        "name": "import:cv2",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "2.5.7"
+        },
+        "detail": "ok (2.5.7)",
+        "name": "import:SimpleITK",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "5.4.2"
+        },
+        "detail": "ok (5.4.2)",
+        "name": "import:nibabel",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "3.0.2"
+        },
+        "detail": "ok (3.0.2)",
+        "name": "import:pydicom",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "3.18.0"
+        },
+        "detail": "ok (3.18.0)",
+        "name": "import:mlflow",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "2.14.3"
+        },
+        "detail": "ok (2.14.3)",
+        "name": "import:pydantic",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "6.0.3"
+        },
+        "detail": "ok (6.0.3)",
+        "name": "import:yaml",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": "0.28.0"
+        },
+        "detail": "ok (0.28.0)",
+        "name": "import:typer",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.config",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.provenance",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.ontology",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.diagnostics",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.data",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.models",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.training",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.evaluation",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.uncertainty",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.active_learning",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.continual_learning",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {
+          "version": null
+        },
+        "detail": "ok",
+        "name": "import:retinaseg.inference",
+        "passed": true,
+        "warning": false
+      }
+    ],
+    "licences": [
+      {
+        "data": {
+          "flagged": {},
+          "scanned": 139
+        },
+        "detail": "139 distributions scanned; 0 flagged for legal review",
+        "name": "licence_scan",
+        "passed": true,
+        "warning": false
+      }
+    ],
+    "reproducibility": [
+      {
+        "data": {},
+        "detail": "running 3.11.9, pinned 3.11",
+        "name": "python_version",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {},
+        "detail": "uv.lock is consistent with pyproject.toml",
+        "name": "uv_lock_check",
+        "passed": true,
+        "warning": false
+      },
+      {
+        "data": {},
+        "detail": "requirements*.txt match uv.lock",
+        "name": "requirements_in_sync",
+        "passed": true,
+        "warning": false
+      }
+    ],
+    "structure": [
+      {
+        "data": {
+          "missing_dirs": [],
+          "missing_files": [],
+          "missing_inits": []
+        },
+        "detail": "20 directories and 18 files present",
+        "name": "repository_structure",
+        "passed": true,
+        "warning": false
+      }
+    ]
+  },
+  "engine_version": "0.1.0.dev0",
+  "generated_utc": "2026-11-20T18:58:46+00:00",
+  "notice": "RESEARCH USE ONLY - NOT FOR CLINICAL USE. No regulatory clearance.",
+  "schema_version": 1,
+  "source": {
+    "git_commit": null,
+    "git_dirty": null,
+    "uv_lock_sha256": "sha256:e0110c886220418779751ff2cfce1432f5d343c145d8eeaf541fef04891f1455"
+  },
+  "summary": {
+    "all_passed": true,
+    "failed": 0,
+    "passed": 42,
+    "warnings": 0
+  },
+  "system": {
+    "cpu": {
+      "logical_cores": 16,
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"
+    },
+    "nvidia": {
+      "available": true,
+      "driver_max_cuda": "13.1",
+      "gpus": [
+        {
+          "compute_capability": "8.9",
+          "driver_version": "592.82",
+          "memory_total_mib": 8188,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+        }
+      ]
+    },
+    "os": {
+      "machine": "AMD64",
+      "release": "10",
+      "system": "Windows",
+      "version": "10.0.26200",
+      "windows_edition_hint": "Windows 11"
+    },
+    "python": "3.11.9",
+    "ram_gib": 15.3
+  },
+  "throughput": {
+    "fp16_tflops": 24.49,
+    "fp32_tflops": 7.14,
+    "note": "Informational; laptop GPU clocks vary with power/thermal state.",
+    "repeats": 10,
+    "size": 4096
+  }
+}
