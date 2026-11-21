@@ -37,11 +37,25 @@ class SyntheticVolume:
 
 
 def native_boundaries(seed: int, bscan: int) -> np.ndarray:
-    """Known, ordered native boundaries (5, NATIVE_W) for one synthetic B-scan."""
-    rng = np.random.default_rng(seed * 1000 + bscan)
+    """Known, ordered native boundaries (5, NATIVE_W) for one synthetic B-scan.
+
+    Geometry varies per *volume* (seed: slope, curvature, layer thicknesses) and slightly
+    per B-scan, so different synthetic volumes are not near-duplicates of each other.
+    """
+    vol = np.random.default_rng(seed)
+    scan = np.random.default_rng(seed * 1000 + bscan)
     x = np.arange(NATIVE_W)
-    base = 150 + 20 * np.sin(x / 80 + rng.uniform(0, 3)) + rng.uniform(-5, 5)
-    offsets = np.array([0, 40, 90, 105, 118])
+    amplitude = vol.uniform(5, 45)
+    period = vol.uniform(40, 160)
+    slope = vol.uniform(-0.15, 0.15)
+    base = (
+        130
+        + vol.uniform(0, 80)
+        + amplitude * np.sin(x / period + scan.uniform(0, 0.3))
+        + slope * (x - NATIVE_W / 2)
+    )
+    thickness = vol.uniform([25, 30, 8, 8], [60, 70, 20, 18])
+    offsets = np.concatenate([[0.0], np.cumsum(thickness)])
     return np.asarray(base[None, :] + offsets[:, None], dtype=np.float64)
 
 

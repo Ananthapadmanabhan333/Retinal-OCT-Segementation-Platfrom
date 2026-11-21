@@ -95,6 +95,76 @@ def ontology_show() -> None:
     typer.echo(json.dumps(canonical_ontology().model_dump(mode="json"), indent=2))
 
 
+@app.command("train")
+def train_cmd(
+    config: ConfigPath,
+    smoke: Annotated[
+        bool, typer.Option("--smoke", help="1 short epoch into a separate '-smoke' experiment.")
+    ] = False,
+    limit_train: Annotated[
+        int | None, typer.Option(help="Use only the first N train images.")
+    ] = None,
+    limit_val: Annotated[int | None, typer.Option(help="Use only the first N val images.")] = None,
+) -> None:
+    """Train a segmentation model from an experiment config (MLflow-tracked)."""
+    from retinaseg.training.loop import train
+
+    try:
+        cfg = load_experiment_config(config)
+    except ConfigError as exc:
+        typer.echo(f"INVALID: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    result = train(cfg, Path.cwd(), smoke=smoke, limit_train=limit_train, limit_val=limit_val)
+    typer.echo(
+        f"run {result.run_id}: best epoch {result.best_epoch}/{result.epochs_run}, "
+        f"val_dice_fg {result.best_metrics.get('val_dice_fg', float('nan')):.4f}"
+    )
+    typer.echo(f"run dir: {result.run_dir}")
+    typer.echo(f"report: {result.report_path}")
+
+
+@app.command("compare")
+def compare_cmd(
+    configs: Annotated[list[Path], typer.Argument(help="Configs differing only in architecture.")],
+    seeds: Annotated[list[int], typer.Option("--seed", help="Repeat for several seeds.")],
+    reference: Annotated[
+        list[Path] | None,
+        typer.Option(help="Extra best.json checkpoints to evaluate as reference."),
+    ] = None,
+    smoke: Annotated[bool, typer.Option("--smoke", help="1 short epoch per run.")] = False,
+) -> None:
+    """Train + evaluate architectures under identical conditions; write a comparative report."""
+    from retinaseg.training.compare import run_comparison
+
+    report = run_comparison(configs, seeds, Path.cwd(), reference or [], smoke=smoke)
+    typer.echo(f"comparison report: {report}")
+
+
+@app.command("uncertainty")
+def uncertainty_cmd(
+    checkpoint: Annotated[Path, typer.Argument(help="best.json manifest of a trained run.")],
+    samples: Annotated[int, typer.Option(help="MC-dropout forward passes (T).")] = 20,
+    seed: Annotated[int, typer.Option(help="Sampling + half-split seed.")] = 0,
+    save_maps: Annotated[bool, typer.Option(help="Save per-image pixel maps (NPZ).")] = True,
+    max_images: Annotated[
+        int | None, typer.Option(help="Evaluate only the first N images.")
+    ] = None,
+) -> None:
+    """MC-dropout uncertainty maps + evaluation report on the validation split."""
+    from retinaseg.uncertainty.evaluate import evaluate_uncertainty
+
+    run = evaluate_uncertainty(
+        checkpoint,
+        Path.cwd(),
+        n_samples=samples,
+        seed=seed,
+        save_maps=save_maps,
+        max_images=max_images,
+    )
+    typer.echo(f"outputs: {run.out_dir}")
+    typer.echo(f"report: {run.report_path}")
+
+
 @dataset_app.command("sources")
 def dataset_sources() -> None:
     """List registered data sources with licence and commercial-use status."""

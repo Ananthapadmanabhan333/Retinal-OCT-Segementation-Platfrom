@@ -29,8 +29,9 @@ dependencies = [
     "SimpleITK>=2.3",
     "nibabel>=5.2",
     "pydicom>=2.4",
-    # Experiment tracking
+    # Experiment tracking and plots
     "mlflow>=3.0",
+    "matplotlib>=3.8",
     # Config / CLI
     "pydantic>=2.7",
     "pyyaml>=6.0",
@@ -72,6 +73,11 @@ packages = ["src/retinaseg"]
 # deterministic. Move this date forward deliberately, through a change record.
 exclude-newer = "2026-11-07T00:00:00Z"
 
+# Workspace members (ADR-0017): the development backend lives in services/api and
+# depends on the engine through the workspace, so both share one lock file.
+[tool.uv.workspace]
+members = ["services/api"]
+
 [[tool.uv.index]]
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
@@ -104,10 +110,16 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["retinaseg"]
+known-first-party = ["retinaseg", "rls_api", "RetinaLayerSegLib", "RetinaLayerSeg"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]          # assert is the point of tests
+"src/retinaseg/training/report.py" = ["E501"]  # Markdown template lines
+"src/retinaseg/training/compare.py" = ["E501"]  # Markdown template lines
+"src/retinaseg/uncertainty/report.py" = ["E501"]  # Markdown template lines
+# 3D Slicer module conventions: camelCase Qt handlers (onX), runTest, CamelCase module
+# packages, and assert-based ScriptedLoadableModuleTest methods.
+"interfaces/slicer_extension/**" = ["N802", "N806", "N812", "N999", "S101"]
 
 # ---------------------------------------------------------------------------
 # Mypy (strict — the engine is software item SI-1)
@@ -116,19 +128,24 @@ known-first-party = ["retinaseg"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
-mypy_path = "src,tests"
+mypy_path = "src,tests,services/api/src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["monai", "monai.*", "SimpleITK", "SimpleITK.*", "nibabel", "nibabel.*", "mlflow", "mlflow.*", "skimage", "skimage.*", "cv2", "cv2.*", "tifffile", "pydicom", "pydicom.*"]
+module = ["monai", "monai.*", "SimpleITK", "SimpleITK.*", "nibabel", "nibabel.*", "mlflow", "mlflow.*", "skimage", "skimage.*", "cv2", "cv2.*", "tifffile", "pydicom", "pydicom.*", "scipy", "scipy.*", "RetinaLayerSegLib", "RetinaLayerSegLib.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# SimpleITK ships no type information; its methods are untyped calls.
+module = ["rls_api.volumes", "integration.test_api_slice"]
+disallow_untyped_calls = false
 
 # ---------------------------------------------------------------------------
 # Pytest / coverage
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "services/api/src", "interfaces/slicer_extension/RetinaLayerSeg"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 markers = [
     "gpu: requires a CUDA GPU (auto-skipped, and reported, when unavailable)",

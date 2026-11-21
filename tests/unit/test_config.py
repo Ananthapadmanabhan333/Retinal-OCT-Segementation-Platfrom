@@ -88,11 +88,11 @@ def test_model_shape_validation(channels: tuple[int, ...], strides: tuple[int, .
         ModelConfig(out_channels=12, channels=channels, strides=strides)
 
 
-def test_input_size_must_be_divisible_by_downsample_factor(
+def test_patch_size_must_be_divisible_by_downsample_factor(
     example_config_dict: dict[str, Any],
 ) -> None:
     bad = copy.deepcopy(example_config_dict)
-    bad["data"]["input_size"] = [500, 512]
+    bad["data"]["patch_size"] = [250, 256]
     with pytest.raises(ValidationError, match="divisible"):
         ExperimentConfig.model_validate(bad)
 
@@ -129,3 +129,37 @@ def test_loader_errors_are_config_errors(tmp_path: Path) -> None:
     invalid = _write(tmp_path, {"name": "x"}, "invalid.yaml")
     with pytest.raises(ConfigError, match="failed validation"):
         load_experiment_config(invalid)
+
+
+def test_group_norm_must_divide_channels_and_classes() -> None:
+    with pytest.raises(ValidationError, match="norm_groups"):
+        ModelConfig(out_channels=6, channels=(16, 32), strides=(2,), norm="group", norm_groups=4)
+    ok = ModelConfig(out_channels=6, channels=(16, 32), strides=(2,), norm="group", norm_groups=2)
+    assert ok.norm_groups == 2
+
+
+def test_attention_unet_requires_batch_norm() -> None:
+    with pytest.raises(ValidationError, match="batch"):
+        ModelConfig(
+            architecture="attention_unet",
+            out_channels=6,
+            channels=(8, 16),
+            strides=(2,),
+            norm="instance",
+        )
+
+
+def test_gamma_augmentation_rejected_with_zscore(example_config_dict: dict[str, Any]) -> None:
+    bad = copy.deepcopy(example_config_dict)
+    bad["data"]["normalization"] = "zscore"
+    bad["augmentation"]["gamma_range"] = [0.8, 1.2]
+    with pytest.raises(ValidationError, match="gamma"):
+        ExperimentConfig.model_validate(bad)
+
+
+def test_baseline_config_is_valid() -> None:
+    cfg = load_experiment_config(
+        Path(__file__).resolve().parents[2] / "configs/oct5k_unet_baseline.yaml"
+    )
+    assert cfg.model.architecture == "unet" and cfg.model.out_channels == 6
+    assert cfg.data.split_id == "1452ba0402a2"

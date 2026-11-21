@@ -1,0 +1,24 @@
+[project]
+name = "rls-api"
+version = "0.1.0.dev0"
+description = "RLS backend API (development slice, ADR-0017). Research Use Only."
+requires-python = ">=3.11,<3.12"
+license = { text = "Proprietary" }
+dependencies = [
+    "retinaseg",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.scripts]
+rls-api = "rls_api.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rls_api"]
+
+[tool.uv.sources]
+retinaseg = { workspace = true }

@@ -1,4 +1,4 @@
-"""Training loop, losses, MLflow logging.
+"""Training pipeline: data cache, augmentation, loss, loop, tracking and reports.
 
-Placeholder package (ADR-0015 layout). Not implemented yet: planned in WP1.9 (ADR-0010).
+Entry point: :func:`retinaseg.training.loop.train` (CLI: ``retinaseg train CONFIG``).
 """

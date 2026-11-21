@@ -75,6 +75,8 @@ def test_full_pipeline_outputs_and_no_overwrite(
     manifest = json.loads((out.split_dir / "manifest.json").read_text(encoding="utf-8"))
     g = manifest["group_of_volume"]
     assert g["DME/DME (3)"] == g["DME/DME (2)"]
+    assert len(set(g.values())) == 8  # only the planted duplicate is linked
+    assert all(c["bscans"] > 0 for c in manifest["counts"].values())  # no empty split
     assert any(link["kind"] == "exact" for link in audit["leakage"]["content_links"])
     assert audit["missing"]["excluded_gradings"] == 1
     # Every image appears in exactly one split file.

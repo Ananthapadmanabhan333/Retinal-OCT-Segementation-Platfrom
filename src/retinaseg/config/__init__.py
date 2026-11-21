@@ -11,6 +11,7 @@ from retinaseg.config.schemas import (
     ExperimentConfig,
     InferenceConfig,
     ModelConfig,
+    TrackingConfig,
     TrainingConfig,
 )
 
@@ -23,6 +24,7 @@ __all__ = [
     "ExperimentConfig",
     "InferenceConfig",
     "ModelConfig",
+    "TrackingConfig",
     "TrainingConfig",
     "config_hash",
     "load_experiment_config",

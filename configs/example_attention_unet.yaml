@@ -9,8 +9,8 @@ description: Baseline 2D Attention U-Net with MC dropout (ADR-0004, ADR-0005).
 data:
   dataset_version: "unset@00000000"
   ontology_version: "0.2.0-draft"
-  input_size: [512, 512]
-  normalization: zscore
+  patch_size: [256, 256]
+  normalization: percentile
 
 augmentation:
   lateral_flip_prob: 0.5
@@ -19,6 +19,7 @@ augmentation:
 
 model:
   architecture: attention_unet
+  norm: batch
   spatial_dims: 2
   in_channels: 1
   out_channels: 12          # = number of classes in the canonical draft ontology
@@ -40,7 +41,7 @@ inference:
   mc_samples: 10
   mc_seed: 0
   tta_lateral_flip: false
-  review_uncertainty_threshold: 0.5
+  # review_uncertainty_threshold: not set - must be derived from validation data
 
 evaluation:
   ece_bins: 15

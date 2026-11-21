@@ -7,7 +7,7 @@
 
 ## Status
 
-**Phase 1 — environment, repository foundation, and OCT5k dataset engineering** ([datasheet](docs/datasets/oct5k.md); images are **research-only**). A reproducible, GPU-accelerated development environment, plus config/provenance/ontology modules. **No CNN has been implemented or trained, and no performance results exist.** Latest measured environment: [reports/environment_audit.md](reports/environment_audit.md).
+**Phase 1 — environment, repository foundation, and OCT5k dataset engineering** ([datasheet](docs/datasets/oct5k.md); images are **research-only**). A reproducible, GPU-accelerated development environment, plus config/provenance/ontology modules. A **baseline 2D U-Net** and an in-house **2D Attention U-Net** (ADR-0016) exist, with a controlled comparison runner (`uv run retinaseg compare configs/compare/*.yaml --seed …`) single-run training (`uv run retinaseg train CONFIG`), and MC-dropout uncertainty evaluation (`uv run retinaseg uncertainty checkpoints/<run>/best.json`; model uncertainty is **not** clinical certainty); results are reported only in generated experiment reports under `reports/experiments/` (validation set, research-only data, not clinical claims). A **3D Slicer 5.12.4 extension** ([interfaces/slicer_extension](interfaces/slicer_extension/README.md)) talks to a localhost **development API** ([services/api](services/api/README.md), ADR-0017): upload, inference, layer and uncertainty overlays, boundary correction, and draft/submit/approve review. The user identity is self-declared, so its approvals are not governance-grade. Latest measured environment: [reports/environment_audit.md](reports/environment_audit.md).
 
 ## Requirements
 

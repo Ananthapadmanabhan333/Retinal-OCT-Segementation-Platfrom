@@ -10,6 +10,12 @@ resolution-markers = [
 [options]
 exclude-newer = "2026-11-07T00:00:00Z"
 
+[manifest]
+members = [
+    "retinaseg",
+    "rls-api",
+]
+
 [[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
@@ -1888,6 +1894,7 @@ name = "retinaseg"
 version = "0.1.0.dev0"
 source = { editable = "." }
 dependencies = [
+    { name = "matplotlib" },
     { name = "mlflow" },
     { name = "monai" },
     { name = "nibabel" },
@@ -1920,6 +1927,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "matplotlib", specifier = ">=3.8" },
     { name = "mlflow", specifier = ">=3.0" },
     { name = "monai", specifier = "==1.6.1" },
     { name = "nibabel", specifier = ">=5.2" },
@@ -1961,6 +1969,23 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
+]
+
+[[package]]
+name = "rls-api"
+version = "0.1.0.dev0"
+source = { editable = "services/api" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "retinaseg" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.110" },
+    { name = "retinaseg", editable = "." },
+    { name = "uvicorn", specifier = ">=0.29" },
 ]
 
 [[package]]

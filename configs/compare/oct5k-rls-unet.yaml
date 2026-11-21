@@ -1,0 +1,58 @@
+# Controlled comparison config (ADR-0016). MUST stay identical to its sibling in this
+# folder except for `name`, `description` and `model.architecture` (enforced by the
+# comparison runner and by tests). Hyper-parameters are starting values, not tuned.
+name: oct5k-rls-unet
+description: >
+  In-house U-Net (ADR-0016), identical to oct5k-rls-attention-unet except for attention gates.
+
+data:
+  dataset_version: "oct5k@333023d671fd"
+  split_id: "1452ba0402a2"
+  data_root: data
+  ontology_version: "0.2.0-draft"
+  patch_size: [256, 256]
+  normalization: percentile
+  label_strategy: random_grading
+
+augmentation:
+  lateral_flip_prob: 0.5
+  intensity_scale_range: [0.9, 1.1]
+  intensity_shift_range: [-0.05, 0.05]
+  gamma_range: [0.8, 1.25]
+  gaussian_noise_std: 0.02
+
+model:
+  architecture: rls_unet
+  in_channels: 1
+  out_channels: 6          # OCT5k bands 0..5 (docs/datasets/oct5k.md §5.2)
+  channels: [32, 64, 128, 256, 512]
+  strides: [2, 2, 2, 2]
+  upsample: transpose
+  attention_inter_ratio: 0.5
+  norm: batch
+  dropout: 0.1
+
+training:
+  seed: 20261121
+  max_epochs: 150
+  batch_size: 8
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  scheduler: cosine
+  warmup_epochs: 3
+  min_learning_rate: 0.000001
+  dice_weight: 1.0
+  ce_weight: 1.0
+  amp: true
+  grad_clip_norm: 5.0
+  early_stopping_patience: 20
+  deterministic: true
+  device: auto
+
+tracking:
+  experiment_name: rls-attention-comparison
+  num_visualizations: 6
+
+evaluation:
+  foreground_classes: [1, 2, 3, 4]   # retinal bands; excludes vitreous (0) and sub-RPE (5)

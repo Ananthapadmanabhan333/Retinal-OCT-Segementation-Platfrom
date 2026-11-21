@@ -1,0 +1,60 @@
+# Baseline 2D U-Net on OCT5k (manual gradings), research-only data.
+#
+# Hyper-parameters are reasonable STARTING VALUES, not tuned or validated choices.
+# Results of any run are reported only from logged measurements (MLflow + run directory).
+name: oct5k-unet-baseline
+description: >
+  Plain 2D U-Net baseline (MONAI UNet, residual units) on OCT5k six-band labels,
+  trained on random native-resolution patches; ADR-0004 lists plain U-Net as the
+  reference baseline for the Attention U-Net.
+
+data:
+  dataset_version: "oct5k@333023d671fd"
+  split_id: "1452ba0402a2"
+  data_root: data
+  ontology_version: "0.2.0-draft"
+  patch_size: [256, 256]
+  normalization: percentile
+  label_strategy: random_grading
+
+augmentation:
+  lateral_flip_prob: 0.5
+  intensity_scale_range: [0.9, 1.1]
+  intensity_shift_range: [-0.05, 0.05]
+  gamma_range: [0.8, 1.25]
+  gaussian_noise_std: 0.02
+
+model:
+  architecture: unet
+  in_channels: 1
+  out_channels: 6          # OCT5k bands 0..5 (docs/datasets/oct5k.md §5.2)
+  channels: [32, 64, 128, 256, 512]
+  strides: [2, 2, 2, 2]
+  num_res_units: 2
+  norm: batch
+  dropout: 0.1
+
+training:
+  seed: 20261121
+  max_epochs: 150
+  batch_size: 8
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  scheduler: cosine
+  warmup_epochs: 3
+  min_learning_rate: 0.000001
+  dice_weight: 1.0
+  ce_weight: 1.0
+  amp: true
+  grad_clip_norm: 5.0
+  early_stopping_patience: 20
+  deterministic: true
+  device: auto
+
+tracking:
+  experiment_name: rls-baselines
+  num_visualizations: 6
+
+evaluation:
+  foreground_classes: [1, 2, 3, 4]   # retinal bands; excludes vitreous (0) and sub-RPE (5)

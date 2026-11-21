@@ -17,7 +17,7 @@
 | 08 | [Phase 1 Implementation Plan](08-phase-1-implementation-plan.md) | RLS-P1-001 |
 | — | [Dependency Documentation (SOUP register v0)](dependencies.md) | RLS-DEP-001 |
 | — | [Dataset datasheet: OCT5k + Rasti 2018 (research-only)](datasets/oct5k.md) | RLS-DS-OCT5K-001 |
-| — | [Architecture Decision Records](adr/README.md) | ADR-0001 … ADR-0015 |
+| — | [Architecture Decision Records](adr/README.md) | ADR-0001 … ADR-0017 |
 
 ## Document control (interim)
 

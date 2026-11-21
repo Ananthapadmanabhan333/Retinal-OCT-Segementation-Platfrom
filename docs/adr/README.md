@@ -23,3 +23,5 @@ Architecture decisions are recorded using a lightweight [MADR](https://adr.githu
 | [0013](0013-web-frontend.md) | React + TypeScript + Vite + Tailwind with in-house canvas B-scan viewer | Accepted | Medium |
 | [0014](0014-deployment-topology.md) | Containerised deployment; on-premises first, Singapore-region cloud option; Linux production | Accepted | Medium |
 | [0015](0015-repository-layout-revision.md) | Repository layout revision: single-package root with src/retinaseg; interfaces/ for clients | Accepted | Medium |
+| [0016](0016-modular-inhouse-architectures.md) | Modular in-house U-Net / Attention U-Net from shared blocks (controlled attention comparison) | Accepted | Medium |
+| [0017](0017-development-backend-slice.md) | Development backend slice (SQLite, local blobs, API key, localhost) for the Slicer extension | Accepted | **High** |

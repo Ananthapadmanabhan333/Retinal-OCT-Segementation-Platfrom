@@ -1,5 +1,14 @@
-"""Model definitions: 2D Attention U-Net factory, checkpoint I/O with hash verification.
+"""Model definitions: U-Net family factory and hash-verified checkpoints (ADR-0004)."""
 
-Placeholder package (ADR-0015 layout). Not implemented yet: planned in WP1.8 (ADR-0004).
-No CNN code exists yet.
-"""
+from __future__ import annotations
+
+from retinaseg.models.checkpoint import CheckpointManifest, load_checkpoint, save_checkpoint
+from retinaseg.models.factory import build_model, count_parameters
+
+__all__ = [
+    "CheckpointManifest",
+    "build_model",
+    "count_parameters",
+    "load_checkpoint",
+    "save_checkpoint",
+]
