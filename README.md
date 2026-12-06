@@ -17,8 +17,11 @@
 
 - **Live Web Application (Vercel)**: https://retinal-oct-segmentation-platform.vercel.app
 - **Source Repository**: https://github.com/Ananthapadmanabhan333/Retinal-OCT-Segementation-Platfrom
+- **Demo Preview Login**:
+  - **Email / Username**: `demo@dicnn.ai` (or `demo`)
+  - **Password**: `DICNN-Demo-2026`
 
-> **Note on Hosted Frontend**: The Vercel deployment serves the full 12-screen React + TypeScript DICNN frontend (`interfaces/web_app`). To connect the hosted UI to a deployed FastAPI instance, configure `VITE_API_URL` in Vercel Project Environment Variables pointing to your FastAPI server (defaults to same-origin `/api/v1` for local Vite dev proxy and Docker Compose).
+> **Note on Hosted Frontend**: The Vercel deployment serves the full 12-screen React + TypeScript DICNN frontend (`interfaces/web_app`) with an isolated, explicitly labelled **Demo Preview Mode** for instant walkthroughs. To connect the hosted UI to a deployed FastAPI instance, configure `VITE_API_URL` in Vercel Project Environment Variables pointing to your FastAPI server (defaults to same-origin `/api/v1` for local Vite dev proxy and Docker Compose).
 
 ---
 

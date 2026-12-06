@@ -25,6 +25,10 @@ pnpm build       # Production bundle in dist/
 - `RLS_API_URL` (dev server proxy target, default `http://127.0.0.1:8765`)
 - `VITE_API_URL` (optional absolute backend origin for standalone static deployments such as Vercel; defaults to same-origin `""`, calling `/api/v1/...`)
 
-## Vercel Deployment
+## Vercel Deployment & Demo Login
+
+- **Live URL**: https://retinal-oct-segmentation-platform.vercel.app
+- **Demo Preview Email / Username**: `demo@dicnn.ai` (or `demo`)
+- **Demo Preview Password**: `DICNN-Demo-2026`
 
 Configured via [`vercel.json`](vercel.json) with SPA fallback rewrites (excluding `/api/*`) and hardened security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`). Set Root Directory to `interfaces/web_app` when linking the repository on Vercel.
