@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-MONAI-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?logo=vercel&logoColor=white)](#live-deployment)
+[![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-7028E8?logo=vercel&logoColor=white)](https://retinal-oct-segmentation-platform.vercel.app)
 
 > **RESEARCH USE ONLY — NOT FOR CLINICAL USE.**
 > This software has no regulatory clearance, registration, or certification. It must not be used for diagnosis or treatment decisions. Uncertainty maps quantify model prediction disagreement (Monte Carlo Dropout), not clinical certainty. See [docs/07-regulatory-considerations.md](docs/07-regulatory-considerations.md).
@@ -15,7 +15,7 @@
 
 ## Live Deployment
 
-- **Live Web Application (Vercel)**: _Deployment URL added upon release verification_
+- **Live Web Application (Vercel)**: https://retinal-oct-segmentation-platform.vercel.app
 - **Source Repository**: https://github.com/Ananthapadmanabhan333/Retinal-OCT-Segementation-Platfrom
 
 > **Note on Hosted Frontend**: The Vercel deployment serves the full 12-screen React + TypeScript DICNN frontend (`interfaces/web_app`). To connect the hosted UI to a deployed FastAPI instance, configure `VITE_API_URL` in Vercel Project Environment Variables pointing to your FastAPI server (defaults to same-origin `/api/v1` for local Vite dev proxy and Docker Compose).
