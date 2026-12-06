@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/auth/AuthProvider";
 import { formatRelative, initials, ROLE_LABELS } from "@/lib/format";
+import { isDemoMode } from "@/lib/demoAdapter";
 import { useDashboard } from "@/lib/queries";
 import { useUiStore } from "@/stores/uiStore";
 import { Wordmark } from "./Brand";
@@ -440,12 +441,26 @@ export function AppShell() {
 
 /** Persistent, non-dismissible statement of intended use. */
 function ResearchStrip() {
+  const demo = isDemoMode();
   return (
-    <div className="flex items-center gap-2 border-b border-line bg-lavender/60 px-5 py-1.5 text-[11.5px] text-ink-2">
-      <ShieldAlert size={13} className="shrink-0 text-violet" aria-hidden="true" />
+    <div className={`flex flex-wrap items-center gap-2 border-b px-5 py-1.5 text-[11.5px] ${demo ? "border-amber/30 bg-amber-wash/80 text-ink" : "border-line bg-lavender/60 text-ink-2"}`}>
+      <ShieldAlert size={13} className={`shrink-0 ${demo ? "text-amber" : "text-violet"}`} aria-hidden="true" />
+      {demo && (
+        <span className="rounded-full bg-amber px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+          Demo Preview Mode
+        </span>
+      )}
       <span className="truncate sm:whitespace-normal">
-        <strong className="font-semibold text-ink">Research use only.</strong> Not for diagnosis or treatment decisions. No regulatory clearance.
-        Model uncertainty represents prediction variance, not clinical certainty.
+        {demo ? (
+          <>
+            <strong className="font-semibold text-ink">Illustrative sample data only</strong> — synthetic OCT B-scans and preview metrics for UI walkthrough, not clinical performance.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">Research use only.</strong> Not for diagnosis or treatment decisions. No regulatory clearance.
+            Model uncertainty represents prediction variance, not clinical certainty.
+          </>
+        )}
       </span>
     </div>
   );

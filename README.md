@@ -130,7 +130,21 @@ See [services/api/README.md](services/api/README.md) and [deploy/README.md](depl
 
 ## Authentication & Login Credentials
 
-By security design, **no hardcoded or default passwords are shipped in source control**. Passwords are hashed with Argon2id (minimum 12 characters, lockout after 5 failed attempts), and new accounts must replace their temporary password on first sign-in (with mandatory TOTP MFA enrollment for administrators).
+### Live Demo Preview (Vercel)
+
+To interactively explore all 12 DICNN screens on the hosted Vercel preview (https://retinal-oct-segmentation-platform.vercel.app/login) without running a local PostgreSQL/FastAPI server, sign in with the explicitly labelled **Demo Preview** credentials (uses isolated synthetic OCT B-scans and illustrative sample data; never used when connected to a real backend):
+
+| Field | Value |
+|---|---|
+| **Email / Username** | `demo@dicnn.ai` (or `demo`) |
+| **Password** | `DICNN-Demo-2026` |
+| **Roles Enabled** | Administrator, Clinician, Annotator, Researcher / ML, Auditor |
+
+---
+
+### Production & Local FastAPI Backend Accounts
+
+By security design, **no hardcoded or default passwords exist in the FastAPI backend**. Passwords are hashed with Argon2id (minimum 12 characters, lockout after 5 failed attempts), and new accounts must replace their temporary password on first sign-in (with mandatory TOTP MFA enrollment for administrators).
 
 ### Option A — Seed Local Development Accounts (All 5 Roles)
 

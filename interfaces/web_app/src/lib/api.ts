@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { demoBitmap, demoRequest, isDemoCredentials, isDemoMode } from "./demoAdapter";
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 export const API = `${API_BASE}/api/v1`;
@@ -61,6 +62,29 @@ type Options<T> = {
 };
 
 export async function request<T = unknown>(method: string, path: string, opts: Options<T> = {}): Promise<T> {
+  // Isolated Demo Preview mode: active only after signing in with Demo Preview credentials.
+  if (isDemoMode()) {
+    const payload = await demoRequest(method, path, opts.body);
+    if (opts.schema) {
+      const parsed = opts.schema.safeParse(payload);
+      if (!parsed.success) {
+        console.error("Unexpected Demo API response", path, parsed.error.issues);
+        throw new ApiError(200, "invalid_response", "Demo response schema mismatch.");
+      }
+      return parsed.data;
+    }
+    return payload as T;
+  }
+
+  // Allow explicit Demo Preview login when hosted statically without a FastAPI backend.
+  if (method === "POST" && path === "/auth/login" && opts.body && typeof opts.body === "object") {
+    const { username = "", password = "" } = opts.body as { username?: string; password?: string };
+    if (isDemoCredentials(username, password)) {
+      const payload = await demoRequest(method, path, opts.body);
+      return (opts.schema ? opts.schema.parse(payload) : payload) as T;
+    }
+  }
+
   const headers: Record<string, string> = { Accept: "application/json" };
   let body: BodyInit | undefined;
   if (opts.raw !== undefined) {
@@ -123,6 +147,7 @@ export const api = {
 
 /** Fetch a server-rendered PNG and decode it (same-origin, so pixels are readable). */
 export async function fetchBitmap(path: string, signal?: AbortSignal, exact = false): Promise<ImageBitmap> {
+  if (isDemoMode()) return demoBitmap(path);
   const response = await fetch(`${API}${path}`, { credentials: "same-origin", signal });
   if (!response.ok) {
     if (response.status === 401) listeners.forEach((fn) => fn());

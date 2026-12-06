@@ -22,6 +22,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { BrandMark } from "@/components/Brand";
 import { Button, Checkbox, Dialog, Field, Input, Notice } from "@/components/ui";
 import { api, ApiError, setCsrfToken } from "@/lib/api";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demoAdapter";
 import { keys } from "@/lib/queries";
 import { LoginSchema, type Stage } from "@/lib/schemas";
 
@@ -244,6 +245,27 @@ function CredentialsStep({ onDone }: { onDone: Done }) {
         <Button type="button" variant="secondary" size="lg" icon={<KeyRound size={15} />} onClick={() => setSsoOpen(true)} className="w-full">
           Single Sign-On (SSO)
         </Button>
+
+        <div className="rounded-xl border border-violet/20 bg-lavender/55 p-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-ink">Demo Preview Account</span>
+            <button
+              type="button"
+              onClick={() => {
+                setValue("username", DEMO_EMAIL, { shouldValidate: true });
+                setValue("password", DEMO_PASSWORD, { shouldValidate: true });
+              }}
+              className="cursor-pointer font-semibold text-violet hover:underline"
+            >
+              Fill credentials
+            </button>
+          </div>
+          <p className="mt-1 font-mono text-[11px] text-ink-2">
+            Email: <span className="select-all font-semibold text-ink">{DEMO_EMAIL}</span> · Password:{" "}
+            <span className="select-all font-semibold text-ink">{DEMO_PASSWORD}</span>
+          </p>
+          <p className="mt-1 text-[11px] text-muted">Explores all 12 screens with clearly labelled illustrative sample data.</p>
+        </div>
       </form>
 
       <Dialog open={forgotOpen} onClose={() => setForgotOpen(false)} title="Password recovery" width="sm" footer={<Button variant="primary" onClick={() => setForgotOpen(false)}>Understood</Button>}>
