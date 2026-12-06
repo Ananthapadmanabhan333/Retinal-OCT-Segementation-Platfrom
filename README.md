@@ -128,6 +128,46 @@ See [services/api/README.md](services/api/README.md) and [deploy/README.md](depl
 
 ---
 
+## Authentication & Login Credentials
+
+By security design, **no hardcoded or default passwords are shipped in source control**. Passwords are hashed with Argon2id (minimum 12 characters, lockout after 5 failed attempts), and new accounts must replace their temporary password on first sign-in (with mandatory TOTP MFA enrollment for administrators).
+
+### Option A — Seed Local Development Accounts (All 5 Roles)
+
+After running database migrations (`uv run --frozen rls-api migrate`), run the development seeder on an empty database:
+
+```bash
+uv run --frozen python services/api/scripts/seed_dev_users.py
+```
+
+This creates one account per role and writes their randomly generated temporary passwords to the git-ignored file `data/api/dev-credentials.txt`:
+
+| Username | Display Name | Role | Primary Permissions |
+|---|---|---|---|
+| `admin.dev` | Admin (dev) | `admin` | Full system settings, user & role management, audit logs (MFA required on first sign-in) |
+| `annotator.dev` | Annette Annotator (dev) | `annotator` | Upload OCT volumes, run segmentation, edit boundaries, save/submit draft annotations |
+| `reviewer.dev` | Dr Rhea Reviewer (dev) | `reviewer` | Second-person review & approval of expert corrections and challenger models |
+| `mleng.dev` | Mo ML Engineer (dev) | `ml_engineer` | Register datasets & models, launch training/gate/learning jobs, activate or roll back champions |
+| `auditor.dev` | Aud Itor (dev) | `auditor` | Read-only access to the cryptographic audit trail, hash-chain verification, and CSV export |
+
+### Option B — Provision an Administrator Manually
+
+```bash
+uv run --frozen rls-api migrate
+uv run --frozen rls-api create-admin --username admin --display-name "Administrator"
+```
+
+Enter a temporary password (≥ 12 characters) when prompted. On first login at `/login`:
+1. Sign in with `admin` and your temporary password.
+2. Choose a permanent password.
+3. Scan the TOTP QR code with an authenticator app and enter the 6-digit verification code.
+
+Once signed in, administrators can invite additional users and issue temporary credentials directly from **User Management (`/users`)**.
+
+> **Vercel Hosted Preview Note**: The live deployment at https://retinal-oct-segmentation-platform.vercel.app hosts the static React/Vite frontend only. To authenticate on the Vercel deployment, deploy the FastAPI backend (`services/api`) and set `VITE_API_URL` in the Vercel project environment variables to your backend URL.
+
+---
+
 ## Governance, Security & Data Policy
 
 - **No Automatic Model Deployment**: Candidate models produced by training or incremental learning can only become active after passing non-regression validation gates, receiving second-person human approval, and explicit champion activation. Rollback to any previously approved champion is supported.
