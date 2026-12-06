@@ -1,0 +1,41 @@
+# Data retention policy (RLS-OPS-001 §4, RLS-DPA-001 §7).
+#
+# STATUS: draft. Retention periods for RECORDS are NOT decided. They must be set by Legal / the
+# Data Protection Officer together with Quality/RA, because two sets of obligations pull in
+# different directions:
+#   - PDPA Retention Limitation: stop keeping personal data once the purpose is served and
+#     there is no legal or business need (the PDPA sets no fixed period).
+#   - Medical-device quality records (ISO 13485 4.2.5, and HSA requirements once registered):
+#     keep design, verification and traceability records for at least the lifetime of the
+#     device as defined by the manufacturer, and not less than the period the regulator sets.
+#   - Research ethics approvals (IRB/HBRA) and data-sharing agreements usually set their own
+#     retention and disposal terms per dataset.
+# Until decided, `retain_days: null` means "keep; report age only". No record is ever deleted
+# by a tool; disposal is a controlled, approved and audited procedure (RLS-OPS-001 §4.3).
+version: rp-0.1
+status: draft
+
+records:
+  images:
+    retain_days: null
+    status: pending legal review
+    note: Patient OCT volumes (personal data, pseudonymised). Per-dataset terms from agreements/IRB.
+  predictions:
+    retain_days: null
+    status: pending legal review
+    note: Model outputs linked to images; part of the device's traceability records.
+  annotations:
+    retain_days: null
+    status: pending legal review
+    note: Expert corrections and review decisions (ground truth lineage, training provenance).
+  audit_log:
+    retain_days: null
+    status: pending legal review
+    note: Security and quality evidence; hash-chained. Proposed - at least as long as the records it covers.
+
+# Engineering values for TRANSIENT data (no record value). Purged by `rls_api retention purge`.
+transient:
+  expired_sessions_days: 7       # session rows after expiry or revocation
+  abandoned_uploads_hours: 24    # partly uploaded files never completed
+  work_dirs_hours: 24            # temporary processing folders
+  learning_bundles: after_job    # exported correction bundles once the learning job finished

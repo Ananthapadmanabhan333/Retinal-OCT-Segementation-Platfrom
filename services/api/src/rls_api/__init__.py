@@ -1,11 +1,12 @@
-"""RLS backend API - development slice (ADR-0017). RESEARCH USE ONLY.
+"""RLS platform backend (ADR-0018; evolved from the ADR-0017 slice). RESEARCH USE ONLY.
 
-Development substitutions (SQLite, local blobs, static API key, self-declared user,
-synchronous inference, localhost binding) are documented in ADR-0017 and must be
-replaced by the Phase 2 stack before any non-local use.
+FastAPI + PostgreSQL. Local accounts with RBAC (IdP-ready), append-only hash-chained audit,
+content-addressed blob storage, MC-dropout inference with the active registered model, and a
+GPU job worker. Localhost deployment only until ADR-0012 controls are in place.
 """
 
 from __future__ import annotations
 
 API_PREFIX = "/api/v1"
-API_VERSION = "0.1.0-dev"
+API_VERSION = "0.2.0-dev"
+__version__ = API_VERSION

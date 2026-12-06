@@ -1,0 +1,62 @@
+# Alert rules (ADR-0021). Thresholds are operational starting points, not clinical limits;
+# tune them with real traffic. Alerts show in Grafana; add an Alertmanager with an internal
+# receiver (e-mail/SMS gateway on-site) for paging.
+groups:
+  - name: rls
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "API not reachable by Prometheus" }
+
+      - alert: InferenceDown
+        # only when the API is configured to use it (CPU-only deployments have no such service)
+        expr: (up{job="inference"} == 0 or absent(up{job="inference"})) and on() max(rls_inference_remote_configured) == 1
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "GPU inference service not reachable" }
+
+      - alert: Api5xxRate
+        expr: sum(rate(rls_http_requests_total{status="5xx"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "API is returning server errors" }
+
+      - alert: ChampionMissing
+        expr: rls_platform{metric="champion_present"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "No active (champion) model: segmentation unavailable" }
+
+      - alert: InferenceRefused
+        expr: increase(rls_inference_total{outcome="refused"}[10m]) > 0
+        labels: { severity: critical }
+        annotations: { summary: "Inference refused a model that is not the approved champion" }
+
+      - alert: WorkerStale
+        expr: rls_platform{metric="worker_heartbeat_age_seconds"} > 300
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Job worker has not reported for 5 minutes" }
+
+      - alert: BackupOverdue
+        expr: rls_platform{metric="last_backup_age_seconds"} > 93600
+        labels: { severity: warning }
+        annotations: { summary: "No backup in the last 26 hours" }
+
+      - alert: NewErrors
+        expr: increase(rls_errors_total[15m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "Unhandled errors recorded (see Operations page)" }
+
+      - alert: AuthAbuse
+        expr: increase(rls_auth_events_total{event="rate_limited"}[10m]) > 5
+        labels: { severity: warning }
+        annotations: { summary: "Sign-in rate limiting triggered repeatedly" }
+
+      - alert: GpuHot
+        expr: rls_gpu{metric="temperature_c"} > 85 or DCGM_FI_DEV_GPU_TEMP > 85
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "GPU temperature above 85 C" }

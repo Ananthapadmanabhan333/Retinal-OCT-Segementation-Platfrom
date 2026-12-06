@@ -40,6 +40,11 @@ from retinaseg.training.data import (
 from retinaseg.training.gpu_monitor import GpuMonitor
 from retinaseg.training.losses import DiceCELoss
 
+# Full-resolution validation/evaluation runs one B-scan at a time (2026-11-21). Scores are
+# per image, so this changes memory use, not results: an 8 GB GPU shared with desktop
+# programs ran out of memory validating the attention U-Net in batches of 8.
+EVAL_BATCH_SIZE = 1
+
 
 @dataclass
 class RunResult:
@@ -127,7 +132,7 @@ def validate(
     dice_rows: list[np.ndarray[Any, Any]] = []
     iou_rows: list[np.ndarray[Any, Any]] = []
     kept: dict[int, np.ndarray[Any, Any]] = {}
-    bs = cfg.training.batch_size
+    bs = EVAL_BATCH_SIZE
     for start in range(0, len(data), bs):
         stop = min(start + bs, len(data))
         x = data.images[start:stop].float().unsqueeze(1).to(device)
@@ -420,6 +425,8 @@ def train(
             "research_only": index.research_only,
             "created_utc": datetime.now(UTC).replace(microsecond=0).isoformat(),
         }
+        if os.environ.get("RETINASEG_JOB_ID"):  # platform job: who requested it (two-person rule)
+            manifest_common["lineage"] = {"job_id": os.environ["RETINASEG_JOB_ID"]}
         last_manifest = save_checkpoint(
             model,
             run_dir,

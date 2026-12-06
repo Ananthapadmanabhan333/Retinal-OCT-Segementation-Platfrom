@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | RLS-SAD-001 |
-| Version | 0.1 (Draft) |
+| Version | 0.2 (Draft): §9.3 as built, 2026-11-21 |
 | Status | Draft — architecture **proposed**, awaiting approval |
 | Date | 2026-11-20 |
 | Prepared by | AI-assisted draft (Claude Code) — requires human review |
@@ -354,6 +354,27 @@ Click-guided refinement needs sub-second latency, which the DB-polled job queue 
 - Containers orchestrated by Docker Compose (single site, early) → Kubernetes (multi-site, later).
 - Managed PostgreSQL or on-prem HA PostgreSQL. S3-compatible object storage.
 - Web SPA served as static assets behind the reverse proxy. Slicer extension distributed as a signed package to workstations.
+
+### 9.3 As built (2026-11-21, ADR-0021; verification in `deploy/README.md` §10)
+
+This section records what was actually built, and where it differs from the proposal above.
+The audit's architecture view is [audit/01-system-architecture.md](audit/01-system-architecture.md).
+
+| Part | As built | Difference from §9.1/§9.2 |
+|---|---|---|
+| Web proxy | nginx in the `rls-web` image: TLS 1.2/1.3, security headers, CSP with `'wasm-unsafe-eval'` only, rate limits (429), `/metrics` not exposed | As proposed |
+| API | `rls-runtime` image, `python -m rls_api serve`, behind the proxy; CPU inference in process unless `RLS_INFERENCE_URL` is set | No separate public API gateway |
+| GPU inference | Separate internal service (`rls_api inference`, profile `gpu`). Token-protected; serves only the approved champion (`check_deployable`) | New in ADR-0021 |
+| Workers | Job worker inside the same image (`rls_api worker`, profile `gpu`); PostgreSQL job queue; orphan reaper | No separate `services/worker` package (SI-3 lives in `services/api`) |
+| Database | PostgreSQL 17 container. **TLS required for network clients** (`hostssl`, deployment CA, `verify-full`). Owner role for migrations, app role with least privilege | Not managed or HA yet |
+| Record locking | Append-only tables are locked with transaction-scoped advisory locks (`rls_api.db.locks`). Row locks would need an UPDATE privilege the app role must not have | Found in container testing |
+| File storage | Content-addressed blob store on a volume, AES-256-GCM at rest | No S3-compatible store yet |
+| Experiment tracking | MLflow with a local SQLite file (`mlruns/mlflow.db`) | No MLflow server |
+| Identity | Local accounts, TOTP MFA, API tokens | **No Keycloak or OIDC yet** (open) |
+| Queue and cache | PostgreSQL only | Redis deferred (ADR-0011) |
+| Monitoring | Prometheus (bearer-token scrape), alert rules, Grafana dashboard; DCGM exporter optional | No Alertmanager receiver yet |
+| Backup | Encrypted, HMAC-signed backup job (profile `ops`) with verification | Off-host copies not set up |
+| Cloud | Not deployed. ADR-0021 describes a Singapore-region option for later | — |
 
 ## 10. Cross-cutting concerns
 

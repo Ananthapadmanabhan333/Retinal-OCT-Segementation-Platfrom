@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -39,6 +40,13 @@ RETRYABLE_STATUS = {502, 503, 504}
 Progress = Callable[[int, int], None]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow redirects: they would carry the Authorization header to another URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        return None
+
+
 class ApiError(Exception):
     """The server returned an error response."""
 
@@ -50,9 +58,10 @@ class ApiError(Exception):
     @property
     def user_message(self) -> str:
         hints = {
-            401: "The API key was rejected. Check the key in the Connection section.",
-            400: "The request was rejected. Check the user name (letters, digits, . _ @ -).",
-            403: "Not allowed for this user.",
+            401: "The access token was rejected (wrong, expired or revoked). Create a new "
+            "one in the web application under Settings > Access tokens.",
+            400: "The request was rejected.",
+            403: "Your role does not allow this action.",
             404: "Not found on the server (it may have been reset).",
             409: "Conflict with the current server state.",
             413: "The file is too large for the server limits.",
@@ -98,33 +107,54 @@ def format_of(path: Path) -> str:
 
 
 class RlsClient:
-    """Thin, synchronous client. ``user`` is the self-declared identity (ADR-0017)."""
+    """Thin, synchronous client authenticated with a personal API token (ADR-0018).
+
+    The token is created by the user in the web application and acts with that user's roles.
+    The user identity is established by the server (``whoami``), never declared by the client.
+    """
 
     def __init__(
         self,
         base_url: str,
-        api_key: str,
-        user: str,
+        token: str,
         timeout: float = 30.0,
         retries: int = 3,
         backoff: float = 0.5,
         inference_timeout: float = 900.0,
+        ca_file: str | None = None,
     ) -> None:
         parsed = urllib.parse.urlparse(base_url.strip())
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             raise ValueError(f"server URL must look like http://127.0.0.1:8765, got {base_url!r}")
+        if parsed.scheme == "http" and parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise ValueError(
+                "use https for a server on another computer: the access token must not be sent "
+                "in clear text"
+            )
         self.base_url = f"{parsed.scheme}://{parsed.netloc}"
-        self.api_key, self.user = api_key, user
+        if not token.startswith("rls_"):
+            raise ValueError("access tokens start with 'rls_' (create one in the web application)")
+        self.token = token
+        self.user: str | None = None  # filled in by whoami()
         self.timeout, self.retries, self.backoff = timeout, retries, backoff
         self.inference_timeout = inference_timeout
+        # TLS: the system trust store, plus an organisation's CA file if given (a hospital's
+        # internal CA). Certificate and host-name checks are always on; there is no option to
+        # turn them off.
+        context = ssl.create_default_context(cafile=ca_file or None)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        self.ca_file = ca_file or None
         # Never pick up system proxies for a local development server.
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self._opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=context),
+            _NoRedirect(),
+        )
 
     # --- low level -------------------------------------------------------------------
     def _headers(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         headers = {
-            "X-RLS-API-Key": self.api_key,
-            "X-RLS-User": self.user,
+            "Authorization": f"Bearer {self.token}",
             "Accept": "application/json",
             "User-Agent": "RetinaLayerSeg-Slicer/0.1",
         }
@@ -187,8 +217,14 @@ class RlsClient:
     def health(self) -> dict[str, Any]:
         return self._json("GET", "/health", retry=True)
 
-    def model_info(self) -> dict[str, Any]:
-        return self._json("GET", "/models/current", retry=True)
+    def whoami(self) -> dict[str, Any]:
+        me = self._json("GET", "/auth/me", retry=True)
+        self.user = me["user"]["username"]
+        return me
+
+    def model_info(self) -> dict[str, Any] | None:
+        """The active model (None if no model is active)."""
+        return self._json("GET", "/models/active", retry=True)
 
     def upload_file(
         self,
@@ -320,9 +356,14 @@ class RlsClient:
     def download_annotation_labels(self, annotation_id: str, dest: Path) -> Path:
         return self.download(f"/annotations/{_q(annotation_id)}/labels", dest)
 
-    def submit_annotation(self, annotation_id: str, statement: str = "") -> dict[str, Any]:
+    def submit_annotation(
+        self, annotation_id: str, statement: str = "", acknowledge_warnings: bool = False
+    ) -> dict[str, Any]:
+        """Submit for review. Quality warnings must be acknowledged explicitly (ADR-0019)."""
         return self._json(
-            "POST", f"/annotations/{_q(annotation_id)}/submit", {"statement": statement}
+            "POST",
+            f"/annotations/{_q(annotation_id)}/submit",
+            {"statement": statement, "acknowledge_warnings": acknowledge_warnings},
         )
 
     def approve_annotation(self, annotation_id: str, statement: str) -> dict[str, Any]:

@@ -27,7 +27,7 @@ repos:
         name: detect-secrets
         entry: uv run --frozen detect-secrets-hook --baseline .secrets.baseline
         language: system
-        exclude: ^(uv\.lock|\.secrets\.baseline)$
+        exclude: ^(uv\.lock|interfaces/web_app/pnpm-lock\.yaml|\.secrets\.baseline)$
 
       - id: check-large-and-data-files
         name: block large files and medical/model data files

@@ -34,7 +34,7 @@ from retinaseg.evaluation.segmentation import benchmark_inference, evaluate_mode
 from retinaseg.models import count_parameters, load_checkpoint
 from retinaseg.provenance import git_info
 from retinaseg.training.data import build_split_tensors, load_index, load_split_ids
-from retinaseg.training.loop import resolve_device, train
+from retinaseg.training.loop import EVAL_BATCH_SIZE, resolve_device, train
 from retinaseg.training.loop_support import format_float
 
 ALLOWED_DIFFERENCES = {"name", "description", "model.architecture"}
@@ -273,7 +273,7 @@ def run_comparison(
                 device,
                 ckpt.model.downsample_factor,
                 base.training.amp,
-                base.training.batch_size,
+                EVAL_BATCH_SIZE,
             )
             run["eval_rows"] = ev.rows
             run["summary"] = ev.summary

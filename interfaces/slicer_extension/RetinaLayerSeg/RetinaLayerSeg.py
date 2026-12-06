@@ -85,16 +85,20 @@ class RetinaLayerSegLogic(ScriptedLoadableModuleLogic):
         self._predicted: dict[str, np.ndarray] = {}
 
     # --- connection -------------------------------------------------------------------
-    def connect(self, url: str, api_key: str, user: str) -> dict[str, Any]:
-        if not api_key:
-            raise ValueError("Enter the API key (or set RLS_API_KEY before starting Slicer).")
-        if not user.strip():
-            raise ValueError("Enter your user name.")
-        client = RlsClient(url, api_key, user.strip())
+    def connect(self, url: str, token: str) -> dict[str, Any]:
+        token = token.strip()
+        if not token:
+            raise ValueError(
+                "Paste your access token. Create one in the web application under "
+                "Settings > Access tokens (or set RLS_API_TOKEN before starting Slicer)."
+            )
+        # organisational CA for an https server with an internal certificate (optional)
+        client = RlsClient(url, token, ca_file=os.environ.get("RLS_CA_FILE") or None)
         health = client.health()
-        info = client.model_info() if health.get("model_loaded") else None
+        me = client.whoami()  # identity comes from the server, never from the client
+        info = client.model_info()
         self.client, self.model_info = client, info
-        return {"health": health, "model": info}
+        return {"health": health, "me": me, "model": info}
 
     def require_client(self) -> RlsClient:
         if self.client is None:
@@ -409,8 +413,10 @@ class RetinaLayerSegLogic(ScriptedLoadableModuleLogic):
         seg.SetAttribute(ATTR + "annotation_id", annotation["annotation_id"])
         return annotation, info, changes
 
-    def submit(self, annotation_id: str):
-        return self.require_client().submit_annotation(annotation_id)
+    def submit(self, annotation_id: str, acknowledge_warnings: bool = False):
+        return self.require_client().submit_annotation(
+            annotation_id, acknowledge_warnings=acknowledge_warnings
+        )
 
     def approve(self, annotation_id: str, statement: str):
         return self.require_client().approve_annotation(annotation_id, statement)
@@ -521,17 +527,14 @@ class RetinaLayerSegWidget(ScriptedLoadableModuleWidget, VTKObservationMixin):
         box, form = _section("Connection", lay)
         settings = qt.QSettings()
         self.urlEdit = qt.QLineEdit(settings.value(SETTINGS_PREFIX + "url", DEFAULT_URL))
-        self.userEdit = qt.QLineEdit(settings.value(SETTINGS_PREFIX + "user", ""))
-        self.userEdit.placeholderText = "your user name (self-declared on the dev server)"
-        self.keyEdit = qt.QLineEdit(os.environ.get("RLS_API_KEY", ""))
+        self.keyEdit = qt.QLineEdit(os.environ.get("RLS_API_TOKEN", ""))
         self.keyEdit.echoMode = qt.QLineEdit.Password
-        self.keyEdit.placeholderText = "API key (not stored; or set RLS_API_KEY)"
+        self.keyEdit.placeholderText = "rls_... (web app: Settings > Access tokens; never stored)"
         self.connectButton = qt.QPushButton("Connect")
         self.statusLabel = qt.QLabel("Not connected.")
         self.statusLabel.wordWrap = True
         form.addRow("Server URL:", self.urlEdit)
-        form.addRow("User:", self.userEdit)
-        form.addRow("API key:", self.keyEdit)
+        form.addRow("Access token:", self.keyEdit)
         form.addRow(self.connectButton)
         form.addRow(self.statusLabel)
 
@@ -802,21 +805,20 @@ class RetinaLayerSegWidget(ScriptedLoadableModuleWidget, VTKObservationMixin):
     # --- handlers ---------------------------------------------------------------------
     def onConnect(self):
         def run():
-            result = self.logic.connect(self.urlEdit.text, self.keyEdit.text, self.userEdit.text)
+            result = self.logic.connect(self.urlEdit.text, self.keyEdit.text)
             settings = qt.QSettings()
             settings.setValue(SETTINGS_PREFIX + "url", self.urlEdit.text)
-            settings.setValue(SETTINGS_PREFIX + "user", self.userEdit.text)
-            h = result["health"]
+            h, user = result["health"], result["me"]["user"]
+            who = (
+                f"Signed in as {user['display_name']} ({user['username']}). API {h['api_version']}."
+            )
             if result["model"]:
-                self.statusLabel.text = (
-                    f"Connected as '{self.logic.client.user}'. API {h['api_version']}. "
-                    f"Model {result['model']['model_version']}."
-                )
+                self.statusLabel.text = f"{who} Active model {result['model']['version']}."
                 self.modelText.setPlainText(report.model_text(result["model"]))
                 self.modelBox.collapsed = False
             else:
-                self.statusLabel.text = "Connected, but the server has no model loaded."
-                self.modelText.setPlainText("No model loaded on the server.")
+                self.statusLabel.text = f"{who} No model is active on the server."
+                self.modelText.setPlainText("No active model. An ML engineer must activate one.")
 
         self._guard("Connect", run)
 
@@ -1026,8 +1028,20 @@ class RetinaLayerSegWidget(ScriptedLoadableModuleWidget, VTKObservationMixin):
         self._guard("Save draft", run)
 
     def onSubmit(self):
+        warnings = (self.annotation.get("quality") or {}).get("warnings", [])
+        if warnings:
+            text = "\n".join(f"- {w['message']}" for w in warnings)
+            if not slicer.util.confirmYesNoDisplay(
+                "The server's quality checks found:\n\n" + text + "\n\nSubmit for review anyway? "
+                "Your acknowledgement is recorded with the submission.",
+                windowTitle="RLS - Quality warnings",
+            ):
+                return
+
         def run():
-            self.annotation = self.logic.submit(self.annotation["annotation_id"])
+            self.annotation = self.logic.submit(
+                self.annotation["annotation_id"], acknowledge_warnings=bool(warnings)
+            )
             self.annotationText.setPlainText(report.annotation_text(self.annotation))
 
         self._guard("Submit", run)
@@ -1111,7 +1125,8 @@ class RetinaLayerSegTest(ScriptedLoadableModuleTest):
     """Functional tests on a SYNTHETIC phantom only.
 
     The end-to-end test needs a running RLS server. It reads RLS_TEST_API_URL and
-    RLS_TEST_API_KEY; without them it is skipped (and reported as skipped).
+    RLS_TEST_TOKEN_AUTHOR / RLS_TEST_TOKEN_REVIEWER (annotator and reviewer accounts); without
+    them it is skipped (and reported as skipped).
     """
 
     def setUp(self):
@@ -1241,11 +1256,14 @@ class RetinaLayerSegTest(ScriptedLoadableModuleTest):
 
     # --- end to end with a running server ---------------------------------------------
     def test_end_to_end_with_server(self):
-        url, key = os.environ.get("RLS_TEST_API_URL"), os.environ.get("RLS_TEST_API_KEY")
-        if not url or not key:
-            return "skipped: set RLS_TEST_API_URL and RLS_TEST_API_KEY to run against a server"
+        url = os.environ.get("RLS_TEST_API_URL")
+        author_token = os.environ.get("RLS_TEST_TOKEN_AUTHOR")
+        reviewer_token = os.environ.get("RLS_TEST_TOKEN_REVIEWER")
+        if not url or not author_token or not reviewer_token:
+            return "skipped: set RLS_TEST_API_URL and RLS_TEST_TOKEN_AUTHOR/_REVIEWER"
         logic = RetinaLayerSegLogic()
-        result = logic.connect(url, key, "author.test")
+        result = logic.connect(url, author_token)
+        author = result["me"]["user"]["username"]
         assert result["health"]["research_only"] is True
         assert result["model"] is not None, "test server must have a model loaded"
         vol = logic.create_synthetic_volume(3, 128, 128, seed=2)
@@ -1254,7 +1272,7 @@ class RetinaLayerSegTest(ScriptedLoadableModuleTest):
             vol, n_samples=3, seed=0, progress=lambda d, t: steps.append(d)
         )
         assert steps and steps[-1] > 0, "upload progress must be reported"
-        assert prediction["model_version"] == result["model"]["model_version"]
+        assert prediction["model_version"] == result["model"]["version"]
         assert prediction["metadata"]["geometry_preserved_from_image"] is True
         seg, maps = logic.load_prediction(prediction, vol)  # raises GeometryError on mismatch
         assert set(maps) == {"entropy", "mutual_information"}
@@ -1273,23 +1291,34 @@ class RetinaLayerSegTest(ScriptedLoadableModuleTest):
         out = logic.save_local(seg, vol, logic.work_dir / "local", "e2e test edit")
         assert (out / "provenance.json").is_file() and (out / "labels_encoded.nrrd").is_file()
         annotation, info, _changes = logic.save_draft(seg, vol, "e2e test edit", [stats])
-        assert annotation["status"] == "draft" and annotation["author"] == "author.test"
+        assert annotation["status"] == "draft" and annotation["author"] == author
         assert annotation["parent_prediction_id"] == prediction["prediction_id"]
         assert info["overlap_pixels"] == 0
-        submitted = logic.submit(annotation["annotation_id"])
+        if annotation["quality"]["warnings"]:
+            try:
+                logic.submit(annotation["annotation_id"])
+                raise AssertionError("submission with unacknowledged warnings was accepted")
+            except ApiError as exc:
+                assert exc.status == 409
+        submitted = logic.submit(annotation["annotation_id"], acknowledge_warnings=True)
         assert submitted["status"] == "submitted"
+        assert (
+            submitted["revision"] == 1 and submitted["model_version"] == prediction["model_version"]
+        )
+        assert submitted["ground_truth"] is False  # not approved yet
         try:
             logic.approve(annotation["annotation_id"], "self approval must fail")
             raise AssertionError("author approval was accepted")
         except ApiError as exc:
             assert exc.status == 403
         reviewer = RetinaLayerSegLogic()
-        reviewer.connect(url, key, "reviewer.test")
+        reviewer.connect(url, reviewer_token)
         approved = reviewer.approve(
             annotation["annotation_id"], "Checked all edited B-scans (test)"
         )
         assert approved["status"] == "approved"
         assert [e["status"] for e in approved["events"]] == ["draft", "submitted", "approved"]
+        assert approved["ground_truth"] is True
         # The stored annotation decodes to exactly what we exported.
         dest = logic.work_dir / "server_copy.nrrd"
         logic.client.download_annotation_labels(annotation["annotation_id"], dest)
@@ -1297,12 +1326,10 @@ class RetinaLayerSegTest(ScriptedLoadableModuleTest):
         assert_same_geometry(vol, lab, "server annotation")
         exported, _ = logic.encoded_from_segmentation(seg, vol)
         assert np.array_equal(slicer.util.arrayFromVolume(lab), exported)
-        audit = logic.client.verify_audit()
-        assert audit["valid"] is True
-        # Error handling: wrong key -> clear 401.
+        # Error handling: unknown token -> clear 401 with a fix.
         try:
-            RetinaLayerSegLogic().connect(url, "wrong-key-xxxxxxxxxxxx", "x").get("model")
-            raise AssertionError("wrong key accepted")
+            RetinaLayerSegLogic().connect(url, "rls_not-a-real-token")
+            raise AssertionError("unknown token accepted")
         except ApiError as exc:
-            assert exc.status == 401 and "API key" in exc.user_message
+            assert exc.status == 401 and "access token" in exc.user_message
         return None

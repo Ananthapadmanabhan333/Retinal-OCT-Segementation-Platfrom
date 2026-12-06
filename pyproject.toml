@@ -109,6 +109,10 @@ select = [
     "RUF",
 ]
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares dependencies and parameters as default arguments by design.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "rls_api.security.deps.require"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["retinaseg", "rls_api", "RetinaLayerSegLib", "RetinaLayerSeg"]
 
@@ -117,6 +121,7 @@ known-first-party = ["retinaseg", "rls_api", "RetinaLayerSegLib", "RetinaLayerSe
 "src/retinaseg/training/report.py" = ["E501"]  # Markdown template lines
 "src/retinaseg/training/compare.py" = ["E501"]  # Markdown template lines
 "src/retinaseg/uncertainty/report.py" = ["E501"]  # Markdown template lines
+"src/retinaseg/continual_learning/report.py" = ["E501"]  # Markdown template lines
 # 3D Slicer module conventions: camelCase Qt handlers (onX), runTest, CamelCase module
 # packages, and assert-based ScriptedLoadableModuleTest methods.
 "interfaces/slicer_extension/**" = ["N802", "N806", "N812", "N999", "S101"]
@@ -137,7 +142,7 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # SimpleITK ships no type information; its methods are untyped calls.
-module = ["rls_api.volumes", "integration.test_api_slice"]
+module = ["rls_api.services.volumes", "integration.test_platform_api", "integration.test_slicer_client"]
 disallow_untyped_calls = false
 
 # ---------------------------------------------------------------------------

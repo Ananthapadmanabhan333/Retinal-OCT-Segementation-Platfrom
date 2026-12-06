@@ -29,6 +29,11 @@ dataset_app = typer.Typer(help="Acquire, validate, split and audit datasets.", n
 app.add_typer(config_app, name="config")
 app.add_typer(ontology_app, name="ontology")
 app.add_typer(dataset_app, name="dataset")
+learn_app = typer.Typer(
+    help="Governed continual learning: candidates, gates, study (ADR-0020).",
+    no_args_is_help=True,
+)
+app.add_typer(learn_app, name="learn")
 
 ConfigPath = Annotated[
     Path,
@@ -163,6 +168,108 @@ def uncertainty_cmd(
     )
     typer.echo(f"outputs: {run.out_dir}")
     typer.echo(f"report: {run.report_path}")
+
+
+@learn_app.command("run")
+def learn_run_cmd(
+    bundle: Annotated[Path, typer.Argument(exists=True, file_okay=False, help="Export bundle.")],
+    champion: Annotated[Path, typer.Option(exists=True, help="Champion best.json manifest.")],
+    method: Annotated[str, typer.Option(help="full | finetune | replay")] = "replay",
+    config: Annotated[Path, typer.Option(exists=True)] = Path(
+        "configs/continual/platform-learning.yaml"
+    ),
+    seed: Annotated[int, typer.Option()] = 0,
+    out_dir: Annotated[Path, typer.Option()] = Path("checkpoints/candidates"),
+    device: Annotated[str, typer.Option()] = "auto",
+) -> None:
+    """Ingest + validate approved corrections and train ONE candidate (never activates it)."""
+    from retinaseg.continual_learning.protocol import METHODS, load_learning_config
+    from retinaseg.continual_learning.runs import run_learning
+
+    if method not in METHODS:
+        typer.echo(f"INVALID: method must be one of {', '.join(METHODS)}", err=True)
+        raise typer.Exit(code=2)
+    summary = run_learning(
+        repo_root=Path.cwd(),
+        bundle=bundle,
+        champion_path=champion,
+        method=method,
+        config=load_learning_config(config),
+        seed=seed,
+        out_dir=out_dir,
+        device_choice=device,
+    )
+    typer.echo(f"correction set: {summary['correction_set']}")
+    typer.echo("validation: " + json.dumps(summary["validation"]))
+    if summary["status"] != "candidate_written":
+        typer.echo(f"no candidate: {summary['status']}", err=True)
+        raise typer.Exit(code=3)
+    typer.echo(f"candidate manifest: {summary['candidate_manifest']}")
+
+
+@learn_app.command("gates")
+def learn_gates_cmd(
+    candidate: Annotated[Path, typer.Argument(exists=True, help="Candidate best.json.")],
+    champion: Annotated[Path, typer.Option(exists=True, help="Champion best.json.")],
+    policy: Annotated[Path, typer.Option(exists=True)] = Path(
+        "configs/governance/gate_policy.yaml"
+    ),
+    gate_runs: Annotated[int, typer.Option(help="Gate-set uses so far, incl. this one.")] = 1,
+    device: Annotated[str, typer.Option()] = "auto",
+) -> None:
+    """Evaluate a candidate against the champion with the validation gates."""
+    from retinaseg.continual_learning.protocol import load_policy
+    from retinaseg.continual_learning.runs import run_gate_job
+
+    path, report = run_gate_job(
+        repo_root=Path.cwd(),
+        champion_path=champion,
+        candidate_path=candidate,
+        policy=load_policy(policy),
+        policy_path=policy,
+        gate_runs=gate_runs,
+        device_choice=device,
+    )
+    typer.echo(f"gates passed: {str(report['passed']).lower()}")
+    typer.echo(f"gate report: {path}")
+
+
+@learn_app.command("study")
+def learn_study_cmd(
+    protocol: Annotated[Path, typer.Argument(exists=True)] = Path(
+        "configs/continual/oct5k-dme-incremental.yaml"
+    ),
+    policy: Annotated[Path, typer.Option(exists=True)] = Path(
+        "configs/governance/gate_policy.yaml"
+    ),
+    phase: Annotated[
+        list[str] | None, typer.Option(help="train / evaluate / report (default: all).")
+    ] = None,
+    smoke: Annotated[bool, typer.Option("--smoke", help="Tiny pipeline check, val split.")] = False,
+    allow_test_reuse: Annotated[
+        bool, typer.Option(help="Re-evaluate on the test split (reported as a deviation).")
+    ] = False,
+    device: Annotated[str, typer.Option()] = "auto",
+) -> None:
+    """Run the pre-registered continual-learning study (ADR-0020 section 6)."""
+    from retinaseg.continual_learning.protocol import load_policy
+    from retinaseg.continual_learning.study import run_study
+
+    bad = [p for p in phase or [] if p not in ("train", "evaluate", "report")]
+    if bad:
+        typer.echo(f"INVALID: unknown phase(s) {bad}; use train, evaluate, report", err=True)
+        raise typer.Exit(code=2)
+    report = run_study(
+        repo_root=Path.cwd(),
+        protocol_path=protocol.resolve(),
+        policy=load_policy(policy),
+        device_choice=device,
+        smoke=smoke,
+        phases=tuple(phase or ("train", "evaluate", "report")),
+        allow_test_reuse=allow_test_reuse,
+    )
+    if report is not None:
+        typer.echo(f"report: {report}")
 
 
 @dataset_app.command("sources")

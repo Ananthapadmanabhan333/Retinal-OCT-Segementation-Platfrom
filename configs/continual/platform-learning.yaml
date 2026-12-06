@@ -1,0 +1,21 @@
+# Learning runs started from the platform's learning queue (ADR-0020 §2-3).
+# Recipes are starting values, not tuned; the study (oct5k-dme-incremental) informs them.
+finetune:
+  learning_rate: 0.0001
+  max_epochs: 30
+  iterations_per_epoch: 40
+  warmup_epochs: 0
+  min_learning_rate: 0.000001
+  early_stopping_patience: 8
+full:
+  learning_rate: 0.0003
+  max_epochs: 100
+  warmup_epochs: 3
+  min_learning_rate: 0.000001
+  early_stopping_patience: 20
+replay:
+  buffer_size: 128
+  ratio: 0.5
+holdout_fraction: 0.2
+max_layer_order_violation: 0.05
+leakage_similarity: 0.95

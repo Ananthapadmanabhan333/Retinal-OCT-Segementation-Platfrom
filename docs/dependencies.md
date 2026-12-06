@@ -91,6 +91,40 @@ Versions are those locked on 2026-11-21. Licences are read from installed packag
 
 Development-only (`dev` group): pytest, pytest-cov, hypothesis, mypy, ruff, types-PyYAML, pre-commit, detect-secrets.
 
+### 4a. Platform backend (`services/api`, ADR-0018)
+
+Locked 2026-11-21 under the same `exclude-newer` settling date.
+
+| Package | Locked version | Purpose | Pin |
+|---|---|---|---|
+| fastapi | 0.162.0 | HTTP API | `>=0.110` |
+| uvicorn | 0.54.0 | ASGI server | `>=0.29` |
+| sqlalchemy | 2.1.8 | ORM / SQL toolkit | `>=2.0,<3` |
+| alembic | 1.20.1 | Schema migrations | `>=1.13` |
+| psycopg (+binary) | 3.3.8 | PostgreSQL driver | `>=3.2,<4` |
+| argon2-cffi | 25.1.0 | Argon2id password hashing | `>=23.1` |
+| pyotp | 2.10.0 | TOTP (RFC 6238) | `>=2.9` |
+| cryptography | 50.0.2 | Fernet encryption of TOTP secrets | `>=42` |
+| python-multipart | 0.0.33 | Form parsing (FastAPI) | `>=0.0.9` |
+| httpx | 0.28.1 | Test client only (dev group) | `>=0.27` |
+
+### 4b. Web application (`interfaces/web_app`)
+
+Installed with pnpm 12 under `minimumReleaseAge: 20160` (14 days), recorded in
+`pnpm-lock.yaml`. Runtime: react / react-dom 19.3.1, react-router 8.5.1,
+@tanstack/react-query 5.107.1, zod 4.6.7, hash-wasm 4.12.0 (streaming SHA-256), qrcode 1.5.4,
+marked 18.1.3 + dompurify 3.4.17 (report rendering, sanitised), lucide-react 1.70.0,
+@fontsource IBM Plex Sans / Mono 5.3.0 (self-hosted fonts, no third-party font requests).
+Build and test: vite 8.3.6, typescript 7.0.2, tailwindcss 4.3.5, vitest 5.1.0,
+@testing-library/react 16.3.3, jsdom 31.0.0.
+
+### 4c. System services
+
+| Component | Version | Notes |
+|---|---|---|
+| PostgreSQL | 17.11-5 (winget `PostgreSQL.PostgreSQL.17`, installer SHA-256 verified by winget, released 2026-10-01) | 17.12 was newer but under 14 days old; upgrade once it has settled. `listen_addresses = localhost`, SCRAM-SHA-256, application role without superuser rights |
+| Node.js / pnpm | 24.19.0 / 12.15.0 | Web application build only |
+
 ## 5. Known caveats
 
 | Item | Note |

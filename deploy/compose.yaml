@@ -1,0 +1,262 @@
+# RLS platform — container deployment (ADR-0021). RESEARCH USE ONLY.
+#
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env up -d            # core
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env --profile gpu up -d   # + GPU inference/worker
+#
+# Profiles:
+#   (none)        web proxy, API (CPU), PostgreSQL, migrations, Prometheus, Grafana
+#   gpu           GPU inference service and the training/learning worker (NVIDIA Container Toolkit)
+#   gpu-metrics   NVIDIA DCGM exporter (Linux GPU hosts)
+#   ops           one-shot jobs: backup
+#
+# Networks: `backend` is internal (no internet access, no published ports). Only the web
+# proxy (TLS) and Grafana publish ports, bound to 127.0.0.1 by default.
+# Model safety: the inference service serves only the approved champion (ADR-0020/0021);
+# nothing in this file selects, activates or deploys a model.
+
+name: rls
+
+x-runtime: &runtime
+  image: ${RLS_RUNTIME_IMAGE:-rls-runtime:dev}
+  build:
+    context: ..
+    dockerfile: deploy/docker/runtime.Dockerfile
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  networks: [backend]
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  environment: &runtime-env
+    # verified TLS to the database container (RLS-SEC-001 §4; CA from init_secrets.py)
+    RLS_DATABASE_URL: postgresql+psycopg://rls_app@postgres:5432/rls?sslmode=verify-full&sslrootcert=/run/secrets/pg_ca
+    RLS_DATABASE_PASSWORD_FILE: /run/secrets/db_app_password
+    RLS_SESSION_SECRET_FILE: /run/secrets/session_secret
+    RLS_DATA_KEY_FILE: /run/secrets/data_key
+    RLS_BACKUP_KEY_FILE: /run/secrets/backup_key
+    RLS_INFERENCE_TOKEN_FILE: /run/secrets/inference_token
+    RLS_METRICS_TOKEN_FILE: /run/secrets/metrics_token
+    RLS_API_DATA_DIR: /var/lib/rls
+    RLS_LOG_LEVEL: ${RLS_LOG_LEVEL:-INFO}
+    TZ: Asia/Singapore
+
+services:
+  postgres:
+    image: ${RLS_POSTGRES_IMAGE:-postgres:17.11-bookworm}
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_superuser_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+      TZ: Asia/Singapore
+    secrets: [db_superuser_password, db_owner_password, db_app_password, pg_server_cert, pg_server_key]
+    entrypoint: ["sh", "/usr/local/bin/rls-ssl-entrypoint.sh"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/ssl-entrypoint.sh:/usr/local/bin/rls-ssl-entrypoint.sh:ro
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+      - ./postgres/20-require-tls.sh:/docker-entrypoint-initdb.d/20-require-tls.sh:ro
+    healthcheck:
+      # TCP on loopback: "ready" means the network listener is up, not just the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d rls"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: [no-new-privileges:true]
+
+  migrate:
+    <<: *runtime
+    restart: "no"
+    command: ["migrate", "--grant-app-role", "rls_app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *runtime-env
+      RLS_DATABASE_URL: postgresql+psycopg://rls_owner@postgres:5432/rls?sslmode=verify-full&sslrootcert=/run/secrets/pg_ca
+      RLS_DATABASE_PASSWORD_FILE: /run/secrets/db_owner_password
+    secrets: [pg_ca, db_owner_password, session_secret, data_key, backup_key, inference_token, metrics_token]
+
+  api:
+    <<: *runtime
+    command: ["serve"]
+    environment:
+      <<: *runtime-env
+      RLS_COMPONENT: api
+      RLS_API_HOST: 0.0.0.0
+      RLS_API_PORT: "8765"
+      RLS_BEHIND_PROXY: "1"
+      RLS_COOKIE_SECURE: "1"
+      RLS_API_DEVICE: cpu
+      RLS_INFERENCE_URL: ${RLS_INFERENCE_URL:-}
+    secrets: [pg_ca, db_app_password, session_secret, data_key, backup_key, inference_token, metrics_token]
+    volumes:
+      - appdata:/var/lib/rls
+      - ${RLS_CHECKPOINTS_DIR:-../checkpoints}:/app/checkpoints:ro
+      - ${RLS_REPORTS_DIR:-../reports}:/app/reports:ro
+      - ${RLS_ENGINE_DATA_DIR:-../data}:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8765/api/v1/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  inference:
+    <<: *runtime
+    profiles: [gpu]
+    command: ["inference"]
+    environment:
+      <<: *runtime-env
+      RLS_COMPONENT: inference
+      RLS_INFERENCE_BIND: 0.0.0.0:8770
+      RLS_API_DEVICE: cuda
+      # the inference service needs neither the data key nor the session secret
+      RLS_DATA_KEY_FILE: ""
+      RLS_SESSION_SECRET_FILE: ""
+      RLS_BACKUP_KEY_FILE: ""
+    secrets: [pg_ca, db_app_password, inference_token, metrics_token]
+    volumes:
+      - ${RLS_CHECKPOINTS_DIR:-../checkpoints}:/app/checkpoints:ro
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8770/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *runtime
+    profiles: [gpu]
+    command: ["worker"]
+    environment:
+      <<: *runtime-env
+      RLS_COMPONENT: worker
+      RLS_API_DEVICE: cuda
+    secrets: [pg_ca, db_app_password, session_secret, data_key, backup_key, inference_token, metrics_token]
+    volumes:
+      - appdata:/var/lib/rls
+      - ${RLS_CHECKPOINTS_DIR:-../checkpoints}:/app/checkpoints
+      - ${RLS_REPORTS_DIR:-../reports}:/app/reports
+      - ${RLS_ENGINE_DATA_DIR:-../data}:/app/data
+      - mlruns:/app/mlruns
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+  web:
+    image: ${RLS_WEB_IMAGE:-rls-web:dev}
+    build:
+      context: ..
+      dockerfile: deploy/docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    networks: [frontend, backend]
+    ports: ["${RLS_BIND_ADDRESS:-127.0.0.1}:${RLS_HTTPS_PORT:-8443}:8443"]
+    secrets: [tls_cert, tls_key]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    security_opt: [no-new-privileges:true]
+
+  prometheus:
+    image: ${RLS_PROMETHEUS_IMAGE:-prom/prometheus:v3.5.0}
+    restart: unless-stopped
+    networks: [backend]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${RLS_METRICS_RETENTION:-30d}
+      # the lifecycle (reload/shutdown) and admin APIs stay at their default: disabled
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    secrets: [metrics_token]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+
+  grafana:
+    image: ${RLS_GRAFANA_IMAGE:-grafana/grafana-oss:12.1.0}
+    restart: unless-stopped
+    depends_on: [prometheus]
+    networks: [frontend, backend]
+    ports: ["${RLS_BIND_ADDRESS:-127.0.0.1}:${RLS_GRAFANA_PORT:-3000}:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"   # no telemetry leaves the site
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SECURITY_COOKIE_SECURE: "false"         # local http on 127.0.0.1; set true behind TLS
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+    secrets: [grafana_admin_password]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    security_opt: [no-new-privileges:true]
+
+  dcgm-exporter:
+    image: ${RLS_DCGM_IMAGE:-nvcr.io/nvidia/k8s/dcgm-exporter:4.2.3-4.1.3-ubuntu22.04}
+    profiles: [gpu-metrics]
+    restart: unless-stopped
+    networks: [backend]
+    cap_add: [SYS_ADMIN]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+  backup:
+    <<: *runtime
+    profiles: [ops]
+    restart: "no"
+    command: ["backup", "--out", "/backups"]
+    environment:
+      <<: *runtime-env
+      RLS_COMPONENT: ops
+    secrets: [pg_ca, db_app_password, session_secret, data_key, backup_key, inference_token, metrics_token]
+    volumes:
+      - appdata:/var/lib/rls:ro
+      - ${RLS_CHECKPOINTS_DIR:-../checkpoints}:/app/checkpoints:ro
+      - mlruns:/app/mlruns:ro
+      - ${RLS_BACKUP_DIR:-./backups}:/backups
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
+
+volumes:
+  pgdata: {}
+  appdata: {}
+  mlruns: {}
+  prometheus: {}
+  grafana: {}
+
+secrets:
+  session_secret: { file: ./secrets/session_secret.txt }
+  data_key: { file: ./secrets/data_key.txt }
+  backup_key: { file: ./secrets/backup_key.txt }
+  inference_token: { file: ./secrets/inference_token.txt }
+  metrics_token: { file: ./secrets/metrics_token.txt }
+  db_superuser_password: { file: ./secrets/db_superuser_password.txt }
+  db_owner_password: { file: ./secrets/db_owner_password.txt }
+  db_app_password: { file: ./secrets/db_app_password.txt }
+  grafana_admin_password: { file: ./secrets/grafana_admin_password.txt }
+  tls_cert: { file: ./secrets/tls_cert.pem }
+  tls_key: { file: ./secrets/tls_key.pem }
+  pg_ca: { file: ./secrets/pg_ca.pem }
+  pg_server_cert: { file: ./secrets/pg_server_cert.pem }
+  pg_server_key: { file: ./secrets/pg_server_key.pem }

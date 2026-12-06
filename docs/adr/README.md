@@ -24,4 +24,8 @@ Architecture decisions are recorded using a lightweight [MADR](https://adr.githu
 | [0014](0014-deployment-topology.md) | Containerised deployment; on-premises first, Singapore-region cloud option; Linux production | Accepted | Medium |
 | [0015](0015-repository-layout-revision.md) | Repository layout revision: single-package root with src/retinaseg; interfaces/ for clients | Accepted | Medium |
 | [0016](0016-modular-inhouse-architectures.md) | Modular in-house U-Net / Attention U-Net from shared blocks (controlled attention comparison) | Accepted | Medium |
-| [0017](0017-development-backend-slice.md) | Development backend slice (SQLite, local blobs, API key, localhost) for the Slicer extension | Accepted | **High** |
+| [0017](0017-development-backend-slice.md) | Development backend slice (SQLite, local blobs, API key, localhost) for the Slicer extension | Accepted (partly superseded by 0018) | **High** |
+| [0018](0018-web-platform-backend.md) | Web platform: PostgreSQL, local accounts + RBAC (IdP-ready), GPU job runner, React web app | Accepted | **High** |
+| [0019](0019-human-in-the-loop-annotation.md) | Human-in-the-loop annotation: ground truth = latest approved version, review regions, quality checks, learning queue | Accepted | **High** |
+| [0020](0020-controlled-continual-learning.md) | Controlled continual learning: champion–challenger lifecycle, gates, approval, rollback, pre-registered study | Accepted | **High** |
+| [0021](0021-mlops-deployment-architecture.md) | MLOps and deployment: containers, GPU inference service, monitoring, error tracking, backup, rollback | Accepted | **High** |

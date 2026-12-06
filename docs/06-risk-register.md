@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | RLS-RSK-001 |
-| Version | 0.1 (Draft) |
+| Version | 0.2 (Draft) |
 | Status | Draft — awaiting review |
-| Date | 2026-11-20 |
+| Date | 2026-11-20; security section updated 2026-11-21 (RLS-SRR-001) |
 | Prepared by | AI-assisted draft (Claude Code) — requires human review |
 | Owner | TBD (Technical Lead for P/S risks; Risk Management Lead for H risks) |
 
@@ -41,17 +41,27 @@ Risk rating = L × S. **≥ 15 High**, 8–14 Medium, ≤ 7 Low. For H-items the
 
 ## 3. Security and privacy risks
 
-| ID | Risk | L | S | Rating | Mitigation | Owner |
+Status column (added in v0.2): **Implemented** = control in code and tested;
+**Partial**; **Open**. Evidence and threat links: RLS-SEC-001, RLS-THM-001.
+
+| ID | Risk | L | S | Rating | Mitigation | Status (2026-11-21) |
 |---|---|---|---|---|---|---|
-| S-01 | PHI leakage via DICOM headers, private tags, burned-in text, filenames, or logs | 3 | 4 | 12 | Versioned de-identification profile; quarantine on failure; burned-in text check; PHI-free logging policy + automated tests; pseudonymous IDs | TBD |
-| S-02 | Unauthorised access to API or data | 3 | 4 | 12 | OIDC + RBAC, deny-by-default; MFA at IdP; network segmentation; audit log; pen testing (P7) | TBD |
-| S-03 | Tampering with model artefacts or dependencies (supply chain) | 2 | 5 | 10 | Lockfiles; hash verification; artefact signing (P7); SBOM; dependency/container scanning | TBD |
-| S-04 | Known vulnerabilities in dependencies (incl. MLflow, which has a history of CVEs) | 4 | 3 | 12 | Automated scanning in CI; patch process; MLflow internal-only, no internet exposure | TBD |
-| S-05 | Data poisoning via malicious or careless annotations | 2 | 4 | 8 | Review/adjudication; annotation outlier detection; per-annotator influence limits; approval gates | TBD |
-| S-06 | Cross-border transfer of personal data (PDPA Transfer Limitation Obligation) | 3 | 4 | 12 | On-prem or Singapore-region hosting; data-flow inventory; contractual safeguards for any transfer; no foreign SaaS for PHI | TBD |
-| S-07 | Audit log tampering or loss | 2 | 4 | 8 | Append-only table, hash chaining, periodic verification, off-system export | TBD |
-| S-08 | Secrets committed to repository | 3 | 4 | 12 | `.env` git-ignored; `.env.example` only; pre-commit + CI secret scanning; rotation procedure | TBD |
-| S-09 | Re-identification from retinal images themselves (biometric-like features) | 2 | 4 | 8 | Treat images as personal data unless anonymisation is assessed under PDPC guidance; access control; no public release of clinical images | TBD |
+| S-01 | PHI leakage via DICOM headers, private tags, burned-in text, filenames, or logs | 3 | 4 | 12 | Versioned de-identification profile; quarantine on failure; burned-in text check; PHI-free logging policy + automated tests; pseudonymous IDs | Partial: DICOM refused, file names not stored, identifier checks on pseudonyms and case labels, no PHI in logs; burned-in text check not built (no DICOM path yet) |
+| S-02 | Unauthorised access to API or data | 3 | 4 | 12 | OIDC + RBAC, deny-by-default; MFA at IdP; network segmentation; audit log; pen testing (P7) | Partial: local accounts with Argon2id, MFA (admins), RBAC, rate limits, audit; no IdP; MFA for other privileged roles open (G-03); no pen test (G-08) |
+| S-03 | Tampering with model artefacts or dependencies (supply chain) | 2 | 5 | 10 | Lockfiles; hash verification; artefact signing (P7); SBOM; dependency/container scanning | Partial: lockfiles, hash-verified weights, `weights_only` loading; no SBOM or signing (G-08) |
+| S-04 | Known vulnerabilities in dependencies (incl. MLflow, which has a history of CVEs) | 4 | 3 | 12 | Automated scanning in CI; patch process; MLflow internal-only, no internet exposure | Partial: `pnpm audit` clean; Python scanning missing (G-08); MLflow local only |
+| S-05 | Data poisoning via malicious or careless annotations | 2 | 4 | 8 | Review/adjudication; annotation outlier detection; per-annotator influence limits; approval gates | Partial: two-person review, QC, leakage checks, gates (ADR-0019/0020); no annotator-influence analysis |
+| S-06 | Cross-border transfer of personal data (PDPA Transfer Limitation Obligation) | 3 | 4 | 12 | On-prem or Singapore-region hosting; data-flow inventory; contractual safeguards for any transfer; no foreign SaaS for PHI | Implemented for the current single-host set-up; assessment needed before any cloud or foreign access (RLS-DPA-001 §4) |
+| S-07 | Audit log tampering or loss | 2 | 4 | 8 | Append-only table, hash chaining, periodic verification, off-system export | Partial: append-only triggers, hash chain, signed backup anchors; app role can bypass (G-02) |
+| S-08 | Secrets committed to repository | 3 | 4 | 12 | `.env` git-ignored; `.env.example` only; pre-commit + CI secret scanning; rotation procedure | Implemented: git-ignored `.env`, detect-secrets hook; secrets never passed to job subprocesses |
+| S-09 | Re-identification from retinal images themselves (biometric-like features) | 2 | 4 | 8 | Treat images as personal data unless anonymisation is assessed under PDPC guidance; access control; no public release of clinical images | Partial: images treated as personal data, encrypted at rest; anonymisation assessment open [LEGAL] |
+| S-10 | Encryption keys lost (no escrow) → stored data and backups unrecoverable | 2 | 5 | 10 | Escrow procedure RLS-OPS-001 §2 | **Open** until escrow executed (G-05) |
+| S-11 | Database files and engine correction sets readable from disk | 2 | 4 | 8 | Blob store and backups encrypted; full-disk encryption required | **Open** (G-01, G-04): disk encryption unverified |
+| S-12 | Administrator satisfies a two-person rule with a second self-created account | 2 | 4 | 8 | Audit of user creation and role changes | **Open** (G-06): dual control needed |
+| S-13 | Brute force of passwords/MFA, session fixation, token misuse | 3 | 4 | 12 | Fixed in review: MFA budget, session rotation, rate limits, narrow and revocable tokens | Implemented (`test_auth_hardening.py`) |
+| S-14 | Denial of service via oversized uploads or inference load | 3 | 2 | 6 | Header-first size budget, PNG size check, chunk limits, MC cap | Partial (no global body limit or per-user quota, G-09) |
+| S-15 | Plaintext safety copy of the blob store left on disk after the encryption migration | 3 | 4 | 12 | Owner to delete after confirming the encrypted backup | **Open** — owner action (RLS-OPS-001 §3.5) |
+| S-16 | Personal data pasted into external AI or SaaS tools during development | 2 | 4 | 8 | Staff data-handling policy; development uses only public and synthetic data | Open — policy [LEGAL] |
 
 ## 4. Project and technical risks
 

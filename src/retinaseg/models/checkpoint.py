@@ -37,6 +37,7 @@ class CheckpointManifest(BaseModel):
     engine_version: str
     research_only: bool
     created_utc: str
+    lineage: dict[str, Any] | None = None  # ADR-0020: parent model, data, method
 
 
 def save_checkpoint(

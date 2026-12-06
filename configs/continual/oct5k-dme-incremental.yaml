@@ -1,0 +1,34 @@
+# Pre-registered continual-learning study (ADR-0020 §6). Fixed BEFORE any study run.
+# Simulation: existing OCT5k manual gradings stand in for expert corrections; they are full
+# manual gradings, not edits of model output. Any deviation must be reported as a deviation.
+name: oct5k-dme-incremental
+description: >
+  Base rls_unet trained on Normal + AMD; DME training volumes arrive in 3 cumulative rounds.
+  Compares full retraining, incremental fine-tuning and fine-tuning with experience replay.
+base_config: configs/compare/oct5k-rls-unet.yaml
+dataset_version: "oct5k@333023d671fd"
+split_id: "1452ba0402a2"
+old_groups: [Normal, AMD]
+new_groups: [DME]
+rounds: 3
+round_seed: 20261121          # fixes which DME volumes arrive in which round (all seeds)
+seeds: [20261121, 20261122, 20261123]
+methods: [full, finetune, replay]
+base:                         # base model and full retraining (recipe of the base config)
+  learning_rate: 0.0003
+  max_epochs: 100
+  warmup_epochs: 3
+  min_learning_rate: 0.000001
+  early_stopping_patience: 20
+finetune:                     # incremental fine-tuning, with and without replay
+  learning_rate: 0.0001
+  max_epochs: 30
+  iterations_per_epoch: 40
+  warmup_epochs: 0
+  min_learning_rate: 0.000001
+  early_stopping_patience: 8
+replay:
+  buffer_size: 128
+  ratio: 0.5
+calibration_bins: 15
+bootstrap_samples: 5000

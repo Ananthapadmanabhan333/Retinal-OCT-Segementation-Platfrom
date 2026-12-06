@@ -1,0 +1,3 @@
+# Dependency settling policy (docs/dependencies.md): only install versions published at
+# least 14 days ago (value in minutes).
+minimumReleaseAge: 20160

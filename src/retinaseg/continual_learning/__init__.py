@@ -1,5 +1,7 @@
-"""Governed fine-tuning: replay buffers, regularisation, forgetting metrics.
+"""Governed continual learning (ADR-0007, ADR-0020).
 
-Placeholder package (ADR-0015 layout). Not implemented yet: planned for Phase 6
-(ADR-0007). Produces candidate models only, never released ones.
+Ingests approved corrections into immutable correction sets, validates them, fine-tunes with
+or without experience replay (or retrains from scratch), writes hash-verified **candidate**
+checkpoints with full lineage, and evaluates candidates against the champion with validation
+gates. Nothing here activates or deploys a model: that is a separate, human decision.
 """

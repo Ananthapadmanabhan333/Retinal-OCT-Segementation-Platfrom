@@ -4,8 +4,7 @@
 > **model** uncertainty (Monte Carlo dropout), **not clinical certainty**. No uncertainty
 > threshold is validated for flagging cases.
 
-A thin client (ADR-0003) for the RLS backend. It talks to the development API slice
-(ADR-0017, `services/api`). There is no PyTorch, MONAI or model inside Slicer. All inference
+A thin client (ADR-0003) for the RLS platform backend (ADR-0018, `services/api`). There is no PyTorch, MONAI or model inside Slicer. All inference
 runs on the server.
 
 | Item | Value |
@@ -13,7 +12,7 @@ runs on the server.
 | Tested Slicer release | **3D Slicer 5.12.4** (Windows x64), Slicer Python 3.12.10, numpy 2.4.6 |
 | Module | `RetinaLayerSeg` (category *Segmentation*), scripted loadable module |
 | Dependencies inside Slicer | none beyond Slicer itself: the client uses only the Python standard library and numpy |
-| Server | RLS development API ≥ 0.1.0-dev (`/api/v1`) |
+| Server | RLS platform API ≥ 0.2.0-dev (`/api/v1`), authenticated with a personal access token |
 
 Slicer's bundled Python is **not** the backend environment. Do not `pip install` anything into
 Slicer for this module, and do not point Slicer at the project's `.venv`.
@@ -23,7 +22,7 @@ Slicer for this module, and do not point Slicer at the project's `.venv`.
 | Panel | What it does |
 |---|---|
 | Banner | Research-use and model-uncertainty notice, always visible |
-| Connection | Server URL, user name, API key (taken from `RLS_API_KEY` if set; the key is never saved). URL and user are kept in Slicer settings |
+| Connection | Server URL and personal access token (from `RLS_API_TOKEN` if set; the token is never saved). The signed-in name and the active model are shown after connecting |
 | Model information | Model version (`architecture@weights-hash`), run, weights SHA-256, epoch, dataset/split, ontology, server-reported validation metrics, disclaimers. An untrained test model is flagged |
 | OCT volume | Load an OCT file (NRRD, NIfTI, MHA, TIFF, PNG, DICOM via Slicer readers) or a **synthetic test phantom**. Shows dimensions and file spacing (flagged *calibration not verified*). Rejects colour images |
 | Segmentation | Chunked, resumable, SHA-256-verified upload with progress, then MC-dropout inference (samples, seed) |
@@ -48,14 +47,13 @@ Slicer for this module, and do not point Slicer at the project's `.venv`.
 - Downloads are verified against the server's `X-RLS-Content-SHA256` header.
 - Only idempotent requests are retried (GET, chunk upload, upload create/complete, image create).
   Inference and annotation creation are never retried automatically.
-- Errors are shown as dialogs with a plain-language hint (wrong key, server down, no model, file
+- Errors are shown as dialogs with a plain-language hint (rejected token, server down, no model, file
   too large, conflicting state, …).
 
 ### Known limitations (development slice)
 
-- The user name is **self-declared** (ADR-0017). The server enforces that the approver is a
-  different user name from the author, but it does not verify who is typing. Approvals are
-  **not** governance-grade records. The status panel says so.
+- The identity is the owner of the access token (established by the server). Approval needs
+  the clinical-reviewer role and a person other than the author.
 - Inference is synchronous. Slicer waits (busy cursor) until the server answers (timeout 15 min).
 - One active result per module session. Loading a new prediction replaces the panels (earlier
   nodes stay in the scene).
@@ -87,26 +85,17 @@ A packaged extension can also be built with the Slicer extension build system
 (`CMakeLists.txt` files are included). This needs a Slicer build tree, and it has not been done
 on the reference machine.
 
-### 3. Start the development server
+### 3. Start the platform server
 
-See [services/api/README.md](../../services/api/README.md). In short, from the repository root:
+See [services/api/README.md](../../services/api/README.md) (PostgreSQL, `rls-api migrate`,
+`rls-api serve`). An ML engineer must register and activate a model.
 
-```bash
-uv run --frozen python -c "import secrets; print(secrets.token_urlsafe(32))"
-```
+### 4. Create an access token and connect
 
-Then set `RLS_API_KEY` to that value and `RLS_API_MODEL` to a checkpoint manifest, and run:
-
-```bash
-uv run --frozen rls-api
-```
-
-The server listens on `http://127.0.0.1:8765` only.
-
-### 4. Connect
-
-In the module: enter the URL, a user name, and the API key. Or start Slicer with `RLS_API_KEY`
-in its environment, and the key field is filled in. Click **Connect** and check the model panel.
+Sign in to the web application, open **Settings > Access tokens**, create a token and copy it
+(it is shown once). In the module, enter the server URL and paste the token, or start Slicer
+with `RLS_API_TOKEN` in its environment. Click **Connect** and check your name and the active
+model.
 
 ## First use: synthetic data before any real data
 
@@ -134,28 +123,31 @@ phantoms only**:
 | `test_synthetic_volume_export_preserves_geometry` | NRRD export round trip: identical IJK-to-RAS and voxels; the source node's storage is not redirected |
 | `test_segmentation_roundtrip_and_display` | labels → segmentation → labels is lossless; erased pixels become unlabelled; change summary; exported labels keep the geometry; visibility/style controls; ROI statistics; B-scan navigation and zoom |
 | `test_widget_builds` | the module GUI builds, buttons are disabled until connected, the synthetic flag is shown |
-| `test_end_to_end_with_server` | connect, upload with progress, inference, geometry-checked overlays, uncertainty range 0..1, simulated edit, ROI statistics, local save, draft → submit → self-approval refused (403) → approval by a second user, server copy identical to the export, audit chain valid, wrong key → clear 401 |
+| `test_end_to_end_with_server` | connect, upload with progress, inference, geometry-checked overlays, uncertainty range 0..1, simulated edit, ROI statistics, local save, draft → submit → self-approval refused (403) → approval by a second user, server copy identical to the export, unknown token → clear 401 with how to fix it |
 
-Run them all in Slicer against a temporary server (random port, random key, CPU, **untrained
-test model**), from the repository root:
+Run them all in Slicer against a temporary server (random port, CPU, PostgreSQL **test**
+database reset by the script, **untrained test model**, annotator and reviewer test tokens), from
+the repository root:
 
 ```bash
 uv run --frozen python interfaces/slicer_extension/scripts/run_slicer_tests.py
 ```
 
-Options: `--slicer PATH` (or `SLICER_EXE`), `--model checkpoints/<run>/best.json` to use a
-trained checkpoint, `--device cuda`, `--no-server` (offline tests only; the end-to-end test is
+Options: `--slicer PATH` (or `SLICER_EXE`), `--device cuda`, `--no-server` (offline tests only; the end-to-end test is
 then reported as SKIP).
 
 Inside an interactive Slicer session you can also run the tests from the Python console. For
-the end-to-end test, set `RLS_TEST_API_URL` / `RLS_TEST_API_KEY` before starting Slicer:
+the end-to-end test, set `RLS_TEST_API_URL`, `RLS_TEST_TOKEN_AUTHOR` and
+`RLS_TEST_TOKEN_REVIEWER` before starting Slicer:
 
 ```python
-import RetinaLayerSeg; RetinaLayerSeg.RetinaLayerSegTest().runTest()
+import RetinaLayerSeg
+
+RetinaLayerSeg.RetinaLayerSegTest().runTest()
 ```
 
 The server and the client library are also tested without Slicer (part of `uv run pytest`):
-`tests/integration/test_api_slice.py` (live server + client: workflow, geometry, review rules,
+`tests/integration/test_slicer_client.py` (live server + client: workflow, geometry, review rules,
 upload resume after a lost response, hash mismatch, geometry mismatch, bad label values,
 immutability triggers, audit tamper detection, 401/400/404/409/413/422/503) and
 `tests/unit/test_slicer_lib.py` (the library imports only the standard library and numpy).

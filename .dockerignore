@@ -1,0 +1,21 @@
+# Build context = repository root. Never send data, secrets or local environments to the
+# Docker daemon (ADR-0021, RLS-SEC-001 §7).
+.git
+.env
+.env.*
+!.env.example
+deploy/secrets
+data
+checkpoints
+mlruns
+reports
+.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+interfaces/web_app/dist
+interfaces/web_app/*.tsbuildinfo
+interfaces/slicer_extension
+tests
+.claude
+*.log

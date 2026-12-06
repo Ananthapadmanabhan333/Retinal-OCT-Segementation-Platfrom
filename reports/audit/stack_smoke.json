@@ -1,0 +1,157 @@
+{
+ "generated_utc": "2026-11-21T12:13:01+00:00",
+ "synthetic_data_only": true,
+ "passed": true,
+ "checks": [
+  {
+   "check": "test accounts created in the stack database",
+   "status": "passed",
+   "detail": "created 3"
+  },
+  {
+   "check": "web app served over verified TLS",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "CSP allows WebAssembly compile only",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "HSTS and frame headers on the app shell",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "metrics not exposed through the proxy",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "API health through the proxy",
+   "status": "passed",
+   "detail": "{'status': 'ok', 'database': True, 'api_version': '0.2.0-dev', 'research_only': True}"
+  },
+  {
+   "check": "wrong password refused",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "sign-in (annotator)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "sign-in (reviewer)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "sign-in (ml_engineer)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "checkpoint registered (hash-verified)",
+   "status": "passed",
+   "detail": "unet@9f45e1a7362c"
+  },
+  {
+   "check": "ML engineer cannot approve (no model:approve)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "activation without approval refused",
+   "status": "passed",
+   "detail": "{'error': 'conflict', 'detail': 'only an approved model can be activated (gates, comparison, second-person approval)'}"
+  },
+  {
+   "check": "second-person approval",
+   "status": "passed",
+   "detail": "{'id': 'mdl-485d897279c446db84e0', 'version': 'unet@9f45e1a7362c', 'architecture': 'unet', 'weights_sha256': 'sha256:9f45e1a7362c0826b28c39777cbeacad4eaa4b63084"
+  },
+  {
+   "check": "approved model activated",
+   "status": "passed",
+   "detail": "{'id': 'mdl-485d897279c446db84e0', 'version': 'unet@9f45e1a7362c', 'architecture': 'unet', 'weights_sha256': 'sha256:9f45e1a7362c0826b28c39777cbeacad4eaa4b63084"
+  },
+  {
+   "check": "chunked, hash-checked upload",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "image created (encrypted at rest)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "segmentation with MC-dropout uncertainty (CPU, in-process)",
+   "status": "passed",
+   "detail": "5.3s"
+  },
+  {
+   "check": "120 B-scan requests in a burst served (no 429)",
+   "status": "passed",
+   "detail": "statuses [200]"
+  },
+  {
+   "check": "correction saved as a new immutable version",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "correction submitted for review",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "annotator cannot approve own correction",
+   "status": "passed",
+   "detail": "403"
+  },
+  {
+   "check": "reviewer approves correction",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "approved correction enters the learning queue",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "application database connections use TLS",
+   "status": "passed",
+   "detail": "2/2 connections"
+  },
+  {
+   "check": "plaintext database connection refused",
+   "status": "passed",
+   "detail": "REFUSED OperationalError"
+  },
+  {
+   "check": "Prometheus scrapes the API (bearer token)",
+   "status": "passed",
+   "detail": ""
+  },
+  {
+   "check": "Grafana healthy",
+   "status": "passed",
+   "detail": "{\n  \"database\": \"ok\",\n  \"version\": \"12.1.0\",\n  \"commit\": \"ccd7b6ce7ea6184b8c7eb1"
+  },
+  {
+   "check": "encrypted backup written",
+   "status": "passed",
+   "detail": "/backups/rls-backup-20261121T121254Z"
+  },
+  {
+   "check": "backup verifies (signature and hashes)",
+   "status": "passed",
+   "detail": "backup verified: 10 files, created 2026-11-21T12:12:55+00:00"
+  }
+ ]
+}

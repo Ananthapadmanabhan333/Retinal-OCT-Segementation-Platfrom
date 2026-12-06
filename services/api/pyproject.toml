@@ -8,7 +8,18 @@ dependencies = [
     "retinaseg",
     "fastapi>=0.110",
     "uvicorn>=0.29",
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2,<4",
+    "argon2-cffi>=23.1",
+    "pyotp>=2.9",
+    "cryptography>=42",
+    "pillow>=10",
+    "python-multipart>=0.0.9",
 ]
+
+[dependency-groups]
+dev = ["httpx>=0.27"]
 
 [project.scripts]
 rls-api = "rls_api.__main__:main"

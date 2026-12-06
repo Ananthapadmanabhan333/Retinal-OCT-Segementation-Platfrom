@@ -101,14 +101,15 @@ def test_phantom_is_deterministic_and_labelled_synthetic() -> None:
 
 
 def test_report_text_distinguishes_model_uncertainty_from_clinical_certainty() -> None:
-    info = {
-        "model_version": "unet@abc",
-        "trained_on_dataset": "none@untrained-test-model",
-        "validation_metrics": {},
-        "disclaimers": ["RESEARCH USE ONLY"],
+    info = {  # shape of GET /models/active
+        "version": "unet@abc",
+        "dataset_version": "none@untrained-test-model",
+        "metrics": {"val_dice_fg": 0.5, "train_loss": 0.1},
+        "research_only": True,
     }
     text = report.model_text(info)
     assert "UNTRAINED TEST MODEL" in text and "RESEARCH USE ONLY" in text
+    assert "val_dice_fg = 0.5000" in text and "train_loss" not in text
     pred = {
         "prediction_id": "p",
         "metadata": {
@@ -124,3 +125,67 @@ def test_report_text_distinguishes_model_uncertainty_from_clinical_certainty() -
     ptext = report.prediction_text(pred, 0)
     assert "0.2500" in ptext and "n/a" in ptext and "not clinical certainty" in ptext
     assert "No annotation" in report.annotation_text(None)
+    ann = {
+        "annotation_id": "ann-1",
+        "status": "submitted",
+        "ground_truth": False,
+        "revision": 2,
+        "root_prediction_id": "pred-1",
+        "model_version": "unet@abc",
+        "author": "anna",
+        "quality": {
+            "warnings": [{"code": "layer_order", "message": "3 A-scan columns out of order"}]
+        },
+        "events": [
+            {
+                "status": "draft",
+                "actor": "anna",
+                "statement": "",
+                "created_at": "2026-11-21T08:00:00Z",
+            }
+        ],
+    }
+    text_ann = report.annotation_text(ann)
+    assert "not ground truth" in text_ann and "3 A-scan columns out of order" in text_ann
+    assert "2026-11-21T08:00:00Z" in text_ann and "Revision:        2" in text_ann
+
+
+def test_client_refuses_cleartext_tokens_to_other_hosts_and_redirects() -> None:
+    with pytest.raises(ValueError, match="https"):
+        client.RlsClient("http://192.168.1.20:8765", token="rls_x")  # noqa: S106 - dummy token, test input
+    client.RlsClient("http://127.0.0.1:8765", token="rls_x")  # noqa: S106 - dummy token, test input  # loopback may use http
+    client.RlsClient("https://rls.example.org", token="rls_x")  # noqa: S106 - dummy token, test input
+    handler = client._NoRedirect()
+    assert handler.redirect_request(None, None, 302, "Found", {}, "https://evil.example") is None
+
+
+def test_client_accepts_an_organisational_ca_and_rejects_a_missing_one(tmp_path: Path) -> None:
+    """Review M3: hospitals use internal CAs; verification stays on."""
+    import ssl
+
+    import pytest as _pytest
+
+    from RetinaLayerSegLib.client import RlsClient
+
+    with _pytest.raises((FileNotFoundError, ssl.SSLError, OSError)):
+        RlsClient("https://rls.internal:8443", "rls_x", ca_file=str(tmp_path / "missing.pem"))
+    c = RlsClient("https://rls.internal:8443", "rls_x")
+    assert c.ca_file is None
+
+
+def test_client_loads_a_valid_ca_file(tmp_path: Path) -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "init_secrets",
+        Path(__file__).resolve().parents[2] / "deploy" / "scripts" / "init_secrets.py",
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ca, _cert, _key = mod.postgres_tls()  # any CA certificate will do
+    (tmp_path / "ca.pem").write_bytes(ca)
+    from RetinaLayerSegLib.client import RlsClient
+
+    c = RlsClient("https://rls.internal:8443", "rls_x", ca_file=str(tmp_path / "ca.pem"))
+    assert c.ca_file

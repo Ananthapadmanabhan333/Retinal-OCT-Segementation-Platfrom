@@ -1,0 +1,181 @@
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 93%]
+.......................                                                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Chandu chettan Project\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_compare_smoke.py::test_comparison_smoke
+  D:\Chandu chettan Project\.venv\Lib\site-packages\mlflow\store\tracking\sqlalchemy_store.py:356: SADeprecationWarning: The ``noload`` loader strategy is deprecated and will be removed in a future release.  This option produces incorrect results by returning ``None`` for related items. (deprecated since: 2.1)
+    sqlalchemy.orm.configure_mappers()
+
+tests/integration/test_compare_smoke.py: 48 warnings
+tests/integration/test_training_smoke.py: 84 warnings
+tests/integration/test_uncertainty_eval.py: 24 warnings
+  D:\Chandu chettan Project\.venv\Lib\site-packages\torch\nn\functional.py:3561: UserWarning: nll_loss2d_forward_out_cuda_template does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\Context.cpp:190.)
+    return torch._C._nn.cross_entropy_loss(
+
+tests/integration/test_platform_api.py::test_full_research_workflow
+  D:\Chandu chettan Project\services\api\src\rls_api\routers\predictions.py:737: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(AnnotationEvent.annotation_id)
+
+tests/integration/test_platform_api.py::test_full_research_workflow
+  D:\Chandu chettan Project\services\api\src\rls_api\routers\system.py:66: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(AnnotationEvent.annotation_id)
+
+tests/integration/test_uncertainty_eval.py: 70 warnings
+  D:\Chandu chettan Project\src\retinaseg\uncertainty\metrics.py:43: UserWarning: _bincount_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\Context.cpp:190.)
+    torch.bincount(bins, weights=conf.double(), minlength=self.n_bins).cpu().numpy()
+
+tests/integration/test_uncertainty_eval.py: 70 warnings
+  D:\Chandu chettan Project\src\retinaseg\uncertainty\metrics.py:46: UserWarning: _bincount_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\Context.cpp:190.)
+    torch.bincount(bins, weights=correct, minlength=self.n_bins).cpu().numpy()
+
+tests/integration/test_uncertainty_eval.py::test_uncertainty_evaluation_end_to_end
+  D:\Chandu chettan Project\src\retinaseg\uncertainty\visualize.py:111: RuntimeWarning: All-NaN axis encountered
+    ylim=(0, max(0.05, np.nanmax(profile) * 1.1) if np.isfinite(np.nanmax(profile)) else 1),
+
+tests/integration/test_uncertainty_eval.py::test_uncertainty_evaluation_end_to_end
+tests/integration/test_uncertainty_eval.py::test_uncertainty_evaluation_end_to_end
+  D:\Chandu chettan Project\src\retinaseg\uncertainty\report.py:86: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+    ax.legend(fontsize=7)
+
+tests/unit/test_architectures.py::test_attention_gate_range_shape_and_gradients
+  D:\Chandu chettan Project\tests\unit\test_architectures.py:42: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+    assert float(alpha.min()) >= 0.0 and float(alpha.max()) <= 1.0
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.9-final-0 _______________
+
+Name                                                                   Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------------------------------------
+services\api\src\rls_api\__init__.py                                       4      0      0      0   100%
+services\api\src\rls_api\__main__.py                                     197    197     52      0     0%   4-315
+services\api\src\rls_api\app.py                                          119     23     36      7    75%   61->64, 85, 90->92, 94-100, 108, 167, 184, 201, 207-219
+services\api\src\rls_api\context.py                                       66      0      8      1    99%   90->89
+services\api\src\rls_api\db\__init__.py                                   16      0      0      0   100%
+services\api\src\rls_api\db\audit.py                                      38      1      6      1    95%   126
+services\api\src\rls_api\db\migrate.py                                    35      3      6      1    85%   72-74
+services\api\src\rls_api\db\models.py                                    272      0      0      0   100%
+services\api\src\rls_api\devtools.py                                      56      1      6      1    97%   87
+services\api\src\rls_api\inference_app.py                                 75     12     14      6    80%   47, 52->54, 63-64, 69, 78, 84-85, 87, 102, 106-108
+services\api\src\rls_api\migrations\__init__.py                            0      0      0      0   100%
+services\api\src\rls_api\migrations\env.py                                 7      7      0      0     0%   3-12
+services\api\src\rls_api\migrations\versions\0001_initial.py              13     13      0      0     0%   13-35
+services\api\src\rls_api\migrations\versions\0002_hitl_annotation.py      27     27      2      0     0%   11-88
+services\api\src\rls_api\migrations\versions\0003_model_lifecycle.py      22     22      2      0     0%   12-85
+services\api\src\rls_api\migrations\versions\0004_error_events.py         14     14      0      0     0%   11-43
+services\api\src\rls_api\migrations\versions\__init__.py                   0      0      0      0   100%
+services\api\src\rls_api\observability.py                                232     23     42      2    90%   142-143, 186-187, 216-217, 223-232, 236-241, 321-322
+services\api\src\rls_api\routers\__init__.py                               0      0      0      0   100%
+services\api\src\rls_api\routers\auth.py                                 278     18     70     17    90%   100, 180, 252->256, 254->256, 266, 274, 276-277, 335, 343-346, 351, 383, 389, 403, 410, 485, 486->491, 496-498, 516->519
+services\api\src\rls_api\routers\catalog.py                              166     20     18      6    86%   58-59, 105-111, 141, 147, 180, 256-257, 289-290, 306, 335, 341-342, 368-379
+services\api\src\rls_api\routers\governance.py                           118     18     32     10    80%   45, 70, 83, 130, 133, 135, 138-160, 171, 190->195, 227-231, 242
+services\api\src\rls_api\routers\hitl.py                                 144      7     22      6    92%   53, 125, 142-145, 165, 182, 290
+services\api\src\rls_api\routers\images.py                               204     28     44     12    81%   61, 128, 132, 140-157, 169, 171, 189, 217-218, 222, 227, 278, 392
+services\api\src\rls_api\routers\jobs.py                                 203     64     50     13    62%   43, 45, 47, 49-50, 57, 109-116, 127, 133-136, 145, 165, 171-172, 182-188, 204, 213-219, 224-230, 252, 256, 291-301, 308-310, 317-318, 325-339, 347, 354, 364-366
+services\api\src\rls_api\routers\predictions.py                          340     34     70     14    87%   83, 87, 125, 169-172, 229-232, 300, 354, 361, 379->386, 409-410, 462, 505-514, 522, 529, 552, 577-588, 635, 657
+services\api\src\rls_api\routers\system.py                               164     23     36     12    82%   53-54, 96->98, 160, 164, 166, 168, 170, 206, 285-286, 308, 311, 326, 351->365, 355-356, 403-412
+services\api\src\rls_api\routers\users.py                                134     28     28      6    78%   67, 87, 160, 162, 166->168, 173->175, 180->182, 189-199, 213-225, 230-234
+services\api\src\rls_api\security\__init__.py                              0      0      0      0   100%
+services\api\src\rls_api\security\crypto.py                               68      5     16      3    90%   44, 48, 91-92, 107
+services\api\src\rls_api\security\deps.py                                 96      2     28      2    97%   85, 118
+services\api\src\rls_api\security\ratelimit.py                            25      1     12      1    95%   30
+services\api\src\rls_api\security\rbac.py                                 39      0      6      1    98%   127->126
+services\api\src\rls_api\services\__init__.py                              0      0      0      0   100%
+services\api\src\rls_api\services\annotation_qc.py                       119      3     34      3    96%   140, 175, 243
+services\api\src\rls_api\services\annotations.py                          84      8     30      8    86%   41, 95, 111, 115, 125, 127, 139, 144
+services\api\src\rls_api\services\blobcrypto.py                          100      5     22      5    92%   54, 105, 107, 117, 120
+services\api\src\rls_api\services\imaging.py                              45      2      6      2    92%   45, 61
+services\api\src\rls_api\services\inference.py                            93      3     14      4    93%   43, 45->48, 139, 159
+services\api\src\rls_api\services\inference_backend.py                    74     10     10      3    82%   52, 54, 56, 124-130
+services\api\src\rls_api\services\jobs.py                                287    141     90     20    47%   61, 76, 89, 91-94, 97, 107, 113, 126-127, 131->129, 138, 165-166, 181-187, 194, 197, 217-230, 233-234, 237-255, 273-289, 300, 318-322, 326-421, 437, 454-455, 467, 472, 489->500, 522, 526
+services\api\src\rls_api\services\model_lifecycle.py                     168     23     68     16    83%   94, 112, 141, 146, 165, 186, 188, 198, 200, 205, 225, 265-267, 299-300, 310-311, 380-381, 384, 386, 391
+services\api\src\rls_api\services\operations.py                          246     33     78     18    83%   77->75, 79-82, 89, 108, 158-168, 215, 230, 235, 240, 270, 274, 299-300, 302->296, 306, 322-323, 344, 374, 444, 450-453, 459-460
+services\api\src\rls_api\services\store.py                               126      6     40      6    93%   53, 127, 143->142, 152, 163, 168-169
+services\api\src\rls_api\services\volumes.py                              74     11     24      8    81%   30-33, 74, 76, 79, 82, 84, 101, 121
+services\api\src\rls_api\settings.py                                     139      6     40      6    93%   131, 138, 180, 185, 195, 213
+src\retinaseg\__init__.py                                                  6      0      0      0   100%
+src\retinaseg\active_learning\__init__.py                                  0      0      0      0   100%
+src\retinaseg\cli.py                                                     135     69     20      2    44%   65-66, 78->exit, 91-93, 115-128, 142-145, 159-170, 186-207, 221-234, 255-272, 278-281, 293-305, 318-332
+src\retinaseg\config\__init__.py                                           4      0      0      0   100%
+src\retinaseg\config\loader.py                                            24      0      2      0   100%
+src\retinaseg\config\schemas.py                                          145      6     36      6    93%   48, 75, 78, 172, 174, 244
+src\retinaseg\continual_learning\__init__.py                               0      0      0      0   100%
+src\retinaseg\continual_learning\data.py                                 170     20     60     12    83%   47, 64, 69-75, 89, 122, 131, 135, 171, 191, 195, 225, 260, 291, 297
+src\retinaseg\continual_learning\evaluation.py                           111     50     26      3    54%   45-57, 62, 76-77, 92-143, 153, 174-175
+src\retinaseg\continual_learning\gates.py                                138     70     24      1    48%   38, 93-126, 265, 296-312, 329-389, 393-395, 399, 403-434
+src\retinaseg\continual_learning\learner.py                              120      6     26      7    91%   68, 93, 140->143, 147, 162, 174, 178
+src\retinaseg\continual_learning\protocol.py                              86      5      4      2    92%   43, 92, 118, 123, 136
+src\retinaseg\continual_learning\replay.py                                59      1     26      6    92%   36, 40->53, 46->53, 50->46, 63->62, 76->75
+src\retinaseg\continual_learning\report.py                               261    261     66      0     0%   8-438
+src\retinaseg\continual_learning\runs.py                                 105     82     26      0    18%   51-54, 66-73, 77, 92-200, 205-209, 222-245
+src\retinaseg\continual_learning\study.py                                292    218     98      2    20%   82-93, 99-105, 133, 136, 158-159, 163, 184-303, 307, 330-390, 397, 406-412, 418-477, 481-498, 510-532, 548-615, 635
+src\retinaseg\continual_learning\validation.py                           102     11     40      5    86%   44-49, 94, 115, 121, 126, 145
+src\retinaseg\data\__init__.py                                             0      0      0      0   100%
+src\retinaseg\data\acquisition.py                                        158     11     52     13    89%   174->182, 184, 189, 218, 243, 258, 260->259, 262, 279, 283, 301, 306, 310
+src\retinaseg\data\conversion.py                                          51      2      6      2    93%   52-53, 107->110
+src\retinaseg\data\dataset.py                                             53      4     16      4    88%   47, 57, 61->65, 74, 82
+src\retinaseg\data\duplicates.py                                          78      1     24      2    97%   96->121, 109
+src\retinaseg\data\loaders\__init__.py                                     6      0      0      0   100%
+src\retinaseg\data\loaders\base.py                                        47      2      4      0    96%   54, 58
+src\retinaseg\data\loaders\formats.py                                     48      3     22      4    90%   37, 48, 71, 75->77
+src\retinaseg\data\loaders\image.py                                       25      1     10      1    94%   41
+src\retinaseg\data\oct5k.py                                              117      8     36      6    91%   88, 98, 119, 161, 164-165, 204-205
+src\retinaseg\data\pipeline.py                                           151      3     46      5    96%   83->102, 95->102, 119, 123, 157
+src\retinaseg\data\preprocessing.py                                       81      0     16      1    99%   96->98
+src\retinaseg\data\reporting.py                                           97      2     26      1    96%   153-154
+src\retinaseg\data\schema.py                                             104      1      8      1    98%   153
+src\retinaseg\data\splits.py                                              91      0     26      1    99%   156->148
+src\retinaseg\data\validation.py                                         116      5     38      4    94%   60-61, 95, 195, 210
+src\retinaseg\diagnostics\__init__.py                                      3      0      0      0   100%
+src\retinaseg\diagnostics\audit.py                                        78      3     12      3    93%   39, 59, 193
+src\retinaseg\diagnostics\gpu.py                                         122     25     24      8    72%   44->53, 66, 81, 97, 121, 146, 167, 186-203, 210
+src\retinaseg\diagnostics\imports.py                                      41      2      6      0    96%   61-62
+src\retinaseg\diagnostics\results.py                                      15      0      0      0   100%
+src\retinaseg\diagnostics\structure.py                                    12      0      0      0   100%
+src\retinaseg\diagnostics\system.py                                       72      8     22      6    85%   28->32, 56-60, 77, 93, 118
+src\retinaseg\evaluation\__init__.py                                       0      0      0      0   100%
+src\retinaseg\evaluation\metrics.py                                       32      0      2      0   100%
+src\retinaseg\evaluation\segmentation.py                                 123      0     30      0   100%
+src\retinaseg\inference\__init__.py                                        0      0      0      0   100%
+src\retinaseg\models\__init__.py                                           4      0      0      0   100%
+src\retinaseg\models\blocks.py                                            57      0     10      0   100%
+src\retinaseg\models\checkpoint.py                                        49      0      2      0   100%
+src\retinaseg\models\factory.py                                            8      0      0      0   100%
+src\retinaseg\models\registry.py                                          40      2      2      0    95%   39-40
+src\retinaseg\models\unet2d.py                                            35      1      8      1    95%   41
+src\retinaseg\ontology\__init__.py                                         4      0      0      0   100%
+src\retinaseg\ontology\canonical.py                                       15      1      2      1    88%   70
+src\retinaseg\ontology\model.py                                           98      3     34      1    97%   61, 117-118
+src\retinaseg\provenance\__init__.py                                       5      0      0      0   100%
+src\retinaseg\provenance\environment.py                                   31      1      8      2    92%   45, 56->67
+src\retinaseg\provenance\git.py                                           23      2      6      2    86%   43, 49
+src\retinaseg\provenance\hashing.py                                       31      0      6      0   100%
+src\retinaseg\training\__init__.py                                         0      0      0      0   100%
+src\retinaseg\training\augment.py                                         24      0      6      0   100%
+src\retinaseg\training\compare.py                                        250     11     92     11    94%   77, 89, 109, 219-222, 246, 267, 301->260, 329->334, 403, 414->406, 578
+src\retinaseg\training\data.py                                            83      5     24      5    91%   35, 43, 50, 87, 97
+src\retinaseg\training\gpu_monitor.py                                     48      2     14      5    89%   29, 43, 50->48, 55->58, 67->exit
+src\retinaseg\training\loop.py                                           260     16     72     20    89%   73, 75, 88, 100, 111, 163, 198, 231, 243, 247, 288->292, 346->349, 351->353, 365->372, 367-368, 376, 380, 393->395, 429, 441
+src\retinaseg\training\loop_support.py                                     6      0      2      0   100%
+src\retinaseg\training\losses.py                                          30      0      2      0   100%
+src\retinaseg\training\report.py                                         132      2     24      2    97%   111, 197
+src\retinaseg\uncertainty\__init__.py                                      3      0      0      0   100%
+src\retinaseg\uncertainty\evaluate.py                                    200      3     52      5    97%   88->86, 105, 146->154, 197, 295
+src\retinaseg\uncertainty\mc_dropout.py                                   71      0     12      0   100%
+src\retinaseg\uncertainty\metrics.py                                     105      4     14      4    93%   35, 55, 87, 194
+src\retinaseg\uncertainty\regions.py                                      29      0      6      1    97%   21->24
+src\retinaseg\uncertainty\report.py                                       89      2     24      1    97%   60-65
+src\retinaseg\uncertainty\visualize.py                                    81      5     14      1    89%   49-53
+------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                  10017   1782   2378    391    79%
+Coverage JSON written to file reports/audit/coverage.json
+383 passed, 304 warnings in 314.97s (0:05:14)
+exit=0 elapsed=323s

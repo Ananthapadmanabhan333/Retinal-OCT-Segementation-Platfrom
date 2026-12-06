@@ -213,19 +213,21 @@ The IMDRF **Good Machine Learning Practice (GMLP)** guiding principles (and the 
 |---|---|
 | Product Requirements (RLS-PRD-001) | Draft v0.1 |
 | System Architecture (RLS-SAD-001) | Draft v0.1 |
-| ADRs 0001–0014 | Proposed |
-| Risk Register (RLS-RSK-001) | Draft v0.1 (preliminary) |
+| ADRs 0001–0020 | Accepted by the project owner |
+| Risk Register (RLS-RSK-001) | Draft v0.2 (security section updated) |
 | Risk Management Plan | Not started |
-| Software Development Plan | Planned P1 |
-| SOUP Register | Planned P1 |
+| Software Development Plan | Partial: RLS-SQD-001 (draft) |
+| SOUP Register | Draft: RLS-DEP-001, RLS-SQD-001 §4 |
 | Traceability Matrix | Planned P1 (skeleton), grows each phase |
 | Dataset Datasheets | Planned P1 |
 | Model Cards | Generated from P1 |
-| Threat Model | Planned P2 |
-| DPIA | Before any clinical data |
+| Threat Model | Draft v0.1 (RLS-THM-001) |
+| DPIA | Draft v0.1 (RLS-DPA-001); must be completed by the DPO before any clinical data |
 | Use Specification / Usability Engineering File | Planned P2–P3 |
 | Clinical Evaluation Plan / Report | P7 |
 | Post-Market Surveillance Plan | P7 |
+| Security Architecture, Incident Response, Operations Procedures | Draft v0.1 (RLS-SEC-001, RLS-IRP-001, RLS-OPS-001) |
+| Regulatory classification assessment | Draft v0.1 (RLS-RCA-001), for RA |
 
 ## 13. Open regulatory questions for RA / Legal
 

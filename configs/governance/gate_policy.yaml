@@ -1,0 +1,22 @@
+# Validation-gate policy (ADR-0007 §3, ADR-0020 §4).
+# STATUS: provisional. These are engineering placeholders chosen to be conservative. They
+# are NOT validated clinical limits. ADR-0007 assigns the values to the Clinical and ML leads;
+# until they agree and sign them, every gate report says "provisional".
+version: gp-0.1
+status: provisional
+status_note: >
+  Engineering placeholders pending agreement by the Clinical and ML leads (ADR-0007).
+  Not validated clinical limits.
+confidence: 0.95              # two-sided bootstrap interval; its lower bound is tested
+bootstrap_samples: 5000
+bootstrap_seed: 0
+non_inferiority_margin: 0.01  # foreground Dice, candidate - champion, overall
+per_layer_margin: 0.02        # each retinal layer
+forgetting_margin: 0.01       # original (pre-correction) data
+subgroup_margin: 0.02         # each diagnosis group
+calibration_margin: 0.01      # expected calibration error (lower is better)
+max_image_drop: 0.10          # no single image may lose more foreground Dice than this
+min_holdout_images: 20        # below this the new-sample gate is "not evaluable" (fails)
+min_holdout_volumes: 2
+max_inference_time_ratio: 1.5
+calibration_bins: 15

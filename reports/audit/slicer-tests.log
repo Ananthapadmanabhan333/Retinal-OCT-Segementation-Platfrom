@@ -1,0 +1,11 @@
+2026/11/21 17:29:16 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at D:\Chandu chettan Project\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+test server on 127.0.0.1:49167 (PostgreSQL test database, untrained test model)
+running: %USERPROFILE%\AppData\Local\slicer.org\Slicer 5.12.4\Slicer.exe --no-splash --disable-settings --additional-module-paths D:\Chandu chettan Project\interfaces\slicer_extension\RetinaLayerSeg --python-script D:\Chandu chettan Project\interfaces\slicer_extension\RetinaLayerSeg\Testing\Python\slicer_test_entry.py
+Slicer 5.12.4 / Python 3.12.10 / numpy 2.4.6
+[PASS] test_library_encoding 
+[PASS] test_synthetic_volume_export_preserves_geometry 
+[PASS] test_segmentation_roundtrip_and_display 
+[PASS] test_widget_builds 
+[PASS] test_end_to_end_with_server 
+exit status 0 (Slicer process 0); log: %USERPROFILE%\AppData\Local\Temp\rls_slicer_test_3zn1demb\slicer_output.log
+exit=0 elapsed=43s
