@@ -207,7 +207,7 @@ def test_admin_first_sign_in_requires_password_change_then_mfa(env: dict[str, An
     assert c.get("/users").status_code == 403  # incomplete sign-in cannot use the API
     weak = c.post("/auth/password", {"current_password": PASSWORD, "new_password": "short"})
     assert weak.status_code == 422
-    new_password = "Another-Strong-Passphrase-7"  # pragma: allowlist secret  # noqa: S105 - test-only
+    new_password = "Another-Strong-Passphrase-7"  # pragma: allowlist secret  # noqa: S105
     r = c.post("/auth/password", {"current_password": PASSWORD, "new_password": new_password})
     assert r.status_code == 200 and r.json()["stage"] == "mfa_enroll"
     setup = c.post("/auth/mfa/setup").json()
